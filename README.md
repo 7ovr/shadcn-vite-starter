@@ -42,8 +42,8 @@ Most starters stop at a blank page. This one ships a working app that describes 
 - **Data fetching done right.** Route loaders prefetch with TanStack Query, the page and page size live in the URL, and each record is cached on its own. The Home table loads from the free [PokéAPI](https://pokeapi.co).
 - **Forms with real validation.** Report An Issue is a TanStack Form with a Zod schema. Errors appear after the first submit, focus moves to the first field to fix, and the issue opens prefilled on GitHub.
 - **Tables that stay still.** TanStack Table with sorting, filtering and pagination. Columns keep a fixed width and drop cleanly on phones.
-- **A design system that enforces itself.** [`@shadcn/lint`](https://github.com/shadcn-ui/lint) fails the build on raw colours, arbitrary values and restyled components.
-- **Checked on every commit.** Oxlint, oxfmt, TypeScript 7, Vitest and a production build run in CI; Lefthook formats and lints staged files locally. Tests never touch the network.
+- **A design system that enforces itself.** [`@shadcn/lint`](https://github.com/shadcn-ui/lint) reports raw colours, arbitrary values and restyled components during lint checks.
+- **Checked in CI.** Oxlint, oxfmt, TypeScript 7, Vitest and a production build run in CI; Lefthook formats and lints staged files locally. Tests never touch the network.
 
 ## Quick start
 
@@ -90,7 +90,7 @@ Open http://localhost:5173. Installing also sets up the Git hooks that format an
 | `pnpm format`       | Format every file                                |
 | `pnpm format:check` | Check the formatting without changing files      |
 
-CI runs `lint`, `format:check`, `typecheck`, `test` and `build` on every push and pull request.
+CI runs `lint`, `format:check`, `typecheck`, `test` and `build` on pushes to master and on pull requests.
 
 ## Updating dependencies
 
