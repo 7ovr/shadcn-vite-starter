@@ -5,6 +5,7 @@ import { lazy, Suspense } from 'react'
 
 import { LoadError } from '@/components/load-error'
 import { PageHeader } from '@/components/page-header'
+import { Placeholder, TextPlaceholder } from '@/components/placeholder'
 import { SectionState } from '@/components/state-view'
 import { Strong } from '@/components/strong'
 import { Button } from '@/components/ui/button'
@@ -15,11 +16,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Skeleton } from '@/components/ui/skeleton'
 import { revenueOptions } from '@/features/revenue/api/queries'
 import { loadRevenueChart } from '@/features/revenue/lib/load-chart'
 import { summarize, type RevenuePoint } from '@/features/revenue/lib/summary'
 import { formatMoney } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 const route = getRouteApi('/revenue')
 
@@ -55,7 +56,7 @@ export function RevenueReport() {
   ]
 
   return (
-    <div className="mx-auto w-full max-w-4xl">
+    <>
       <PageHeader title="Revenue">
         <div className="flex gap-2 max-sm:w-full">
           <Select
@@ -126,15 +127,16 @@ export function RevenueReport() {
                 </p>
               </>
             ) : (
-              <div className="h-10 w-56 sm:h-12">
-                <Skeleton fill />
-              </div>
+              <>
+                <Placeholder className="h-10 w-44 sm:h-12 sm:w-52" />
+                <TextPlaceholder className="w-56" />
+              </>
             )}
           </div>
-          <div className="mt-6 h-64 sm:h-80">
+          <div className="mt-6 h-64 sm:h-96">
             {query.data ? (
               <CatchBoundary getResetKey={() => 0} errorComponent={ChartError}>
-                <Suspense fallback={<Skeleton fill />}>
+                <Suspense fallback={<ChartSkeleton count={monthCount} />}>
                   <RevenueChart
                     label={`Revenue by month, ${formatMoney(query.data.paid)} in total`}
                     points={query.data.points}
@@ -142,7 +144,7 @@ export function RevenueReport() {
                 </Suspense>
               </CatchBoundary>
             ) : (
-              <Skeleton fill />
+              <ChartSkeleton count={monthCount} />
             )}
           </div>
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
@@ -162,6 +164,41 @@ export function RevenueReport() {
           {query.data ? <PointsForScreenReaders points={query.data.points} /> : null}
         </>
       )}
+    </>
+  )
+}
+
+const BAR_HEIGHTS = [
+  'h-1/4',
+  'h-1/5',
+  'h-3/5',
+  'h-2/5',
+  'h-1/3',
+  'h-3/5',
+  'h-1/2',
+  'h-2/3',
+  'h-5/6',
+  'h-3/4',
+  'h-2/3',
+  'h-2/5',
+]
+
+// Bars on the same baseline as the chart, with the months under them.
+function ChartSkeleton({ count }: { count: number }) {
+  return (
+    <div className="flex size-full pt-6">
+      {BAR_HEIGHTS.slice(-count).map((height, index) => (
+        // The bars never reorder, so their position is a stable key.
+        // oxlint-disable-next-line react/no-array-index-key
+        <div key={index} className="flex min-w-0 flex-1 flex-col items-center">
+          <div className="flex w-full flex-1 items-end border-b px-0.5 sm:px-1.5">
+            <Placeholder className={cn('w-full rounded-t-sm rounded-b-none', height)} />
+          </div>
+          <div className="flex h-7.5 items-center">
+            <TextPlaceholder size="xs" className="w-5" />
+          </div>
+        </div>
+      ))}
     </div>
   )
 }

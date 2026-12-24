@@ -500,9 +500,11 @@ function TaskFooter({ task }: { task: Task }) {
     <div className="flex items-center gap-4 text-sm text-muted-foreground tabular-nums [&_svg]:size-4">
       {task.lane === 'done' ? (
         <span className="flex items-center gap-1.5">
-          <CircleCheckIcon aria-hidden="true" className="text-success" />
-          <span>
-            Approved <Strong>{formatDay(task.movedOn)}</Strong>
+          <CircleCheckIcon aria-hidden="true" className="shrink-0 text-success" />
+          <span className="whitespace-nowrap">
+            {/* Four lanes on a small laptop leave room for the date only. */}
+            <span className="lg:max-xl:sr-only">Approved </span>
+            <Strong>{formatDay(task.movedOn)}</Strong>
           </span>
         </span>
       ) : (

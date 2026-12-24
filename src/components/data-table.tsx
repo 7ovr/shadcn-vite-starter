@@ -1,5 +1,4 @@
 import { TableColGroup, type ColumnLayout } from '@/components/table-columns'
-import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
   TableBody,
@@ -10,7 +9,7 @@ import {
 } from '@/components/ui/table'
 import { ariaSort } from '@/lib/aria-sort'
 
-// Draws the rows of a TanStack table with fixed columns, or skeleton rows of the same height.
+// Draws the rows of a TanStack table with fixed columns, or skeleton rows with the same columns.
 export function DataTable({
   label,
   layout,
@@ -53,11 +52,11 @@ export function DataTable({
         {isLoading
           ? Array.from({ length: skeletonRows }, (_, row) => `loading-${row}`).map((key) => (
               <TableRow key={key}>
-                <TableCell colSpan={layout.length}>
-                  <div className="h-9">
-                    <Skeleton fill />
-                  </div>
-                </TableCell>
+                {headers.map((header, index) => (
+                  <TableCell key={header.id} hideBelow={layout[index]?.hideBelow}>
+                    {layout[index]?.skeleton}
+                  </TableCell>
+                ))}
               </TableRow>
             ))
           : rows.map((row) => (

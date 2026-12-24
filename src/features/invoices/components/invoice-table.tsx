@@ -26,6 +26,7 @@ import { ClientLogo } from '@/components/client-logo'
 import { DataTable } from '@/components/data-table'
 import { LoadError } from '@/components/load-error'
 import { PageHeader } from '@/components/page-header'
+import { MediaPlaceholder, Placeholder, TextPlaceholder } from '@/components/placeholder'
 import { SectionState } from '@/components/state-view'
 import { FacetFilter, SearchField, SortHeader } from '@/components/table-tools'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -62,7 +63,7 @@ const column = createColumnHelper<typeof features, Invoice>()
 const columns = column.columns([
   column.display({
     id: 'select',
-    meta: { width: 'w-12', hideBelow: 'sm' },
+    meta: { width: 'w-12', hideBelow: 'sm', skeleton: <Placeholder className="size-4" /> },
     header: ({ table }) => (
       <Checkbox
         checked={table.getIsAllRowsSelected()}
@@ -82,6 +83,7 @@ const columns = column.columns([
   column.accessor('client', {
     sortDescFirst: false,
     header: ({ column: self }) => <SortHeader column={self}>Client</SortHeader>,
+    meta: { skeleton: <MediaPlaceholder shape="logo" /> },
     cell: ({ row }) => (
       <div className="flex min-w-0 items-center gap-3 max-sm:gap-2">
         <ClientLogo client={row.original.client} size="lg" />
@@ -100,7 +102,7 @@ const columns = column.columns([
   column.accessor('project', {
     enableSorting: false,
     header: 'Project',
-    meta: { width: 'w-52', hideBelow: 'lg' },
+    meta: { width: 'w-52', hideBelow: 'lg', skeleton: <TextPlaceholder className="w-36" /> },
     cell: (info) => (
       <span className="block truncate text-muted-foreground" title={info.getValue()}>
         {info.getValue()}
@@ -110,14 +112,14 @@ const columns = column.columns([
   column.accessor('method', {
     enableSorting: false,
     header: 'Method',
-    meta: { width: 'w-32', hideBelow: 'lg' },
+    meta: { width: 'w-32', hideBelow: 'lg', skeleton: <TextPlaceholder className="w-20" /> },
     cell: (info) => <span className="text-muted-foreground">{info.getValue()}</span>,
   }),
   column.accessor('dueOn', {
     id: 'due',
     sortDescFirst: false,
     header: ({ column: self }) => <SortHeader column={self}>Due</SortHeader>,
-    meta: { width: 'w-32', hideBelow: 'sm' },
+    meta: { width: 'w-32', hideBelow: 'sm', skeleton: <TextPlaceholder className="w-20" /> },
     cell: (info) => (
       <span className="text-muted-foreground tabular-nums">{formatFullDay(info.getValue())}</span>
     ),
@@ -125,7 +127,11 @@ const columns = column.columns([
   column.accessor('status', {
     enableSorting: false,
     header: 'Status',
-    meta: { width: 'w-28', hideBelow: 'sm' },
+    meta: {
+      width: 'w-28',
+      hideBelow: 'sm',
+      skeleton: <Placeholder className="h-5 w-18 rounded-full" />,
+    },
     cell: (info) => <InvoiceStatusBadge status={info.getValue()} />,
   }),
   column.accessor('amount', {
@@ -135,7 +141,7 @@ const columns = column.columns([
         Amount
       </SortHeader>
     ),
-    meta: { width: 'w-24' },
+    meta: { width: 'w-24', skeleton: <TextPlaceholder className="ml-auto w-12" /> },
     cell: (info) => (
       <span className="block text-right font-medium tabular-nums">
         {formatMoney(info.getValue())}
@@ -322,7 +328,7 @@ export function InvoiceTable() {
             </div>
           )}
         </div>
-        <InvoiceFooter data={query.data} page={page} />
+        <InvoiceFooter data={query.data} isLoading={query.isPending} page={page} />
       </div>
     </>
   )
@@ -358,7 +364,15 @@ function RowActions({ invoice }: { invoice: Invoice }) {
   )
 }
 
-function InvoiceFooter({ data, page }: { data: InvoicePage | undefined; page: number }) {
+function InvoiceFooter({
+  data,
+  isLoading,
+  page,
+}: {
+  data: InvoicePage | undefined
+  isLoading: boolean
+  page: number
+}) {
   const total = data?.total ?? 0
   const first = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1
   const last = Math.min(total, page * PAGE_SIZE)
@@ -389,6 +403,13 @@ function InvoiceFooter({ data, page }: { data: InvoicePage | undefined; page: nu
             ) : null}
           </p>
         </div>
+      ) : isLoading ? (
+        <>
+          <TextPlaceholder className="h-6 w-60" />
+          <div className="ml-auto flex h-7 items-center">
+            <TextPlaceholder className="w-28" />
+          </div>
+        </>
       ) : null}
       {total > 0 && first <= total ? (
         <nav aria-label="Invoice Pages" className="ml-auto flex items-center gap-1">

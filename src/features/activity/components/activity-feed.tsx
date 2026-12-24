@@ -16,10 +16,10 @@ import { ClientLogo } from '@/components/client-logo'
 import { Face, FaceBadge } from '@/components/face'
 import { LoadError } from '@/components/load-error'
 import { PageHeader } from '@/components/page-header'
+import { Placeholder, TextPlaceholder } from '@/components/placeholder'
 import { Strong } from '@/components/strong'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { activityOptions } from '@/features/activity/api/queries'
 import { dayLabel, groupByDay } from '@/features/activity/lib/days'
 import type { ActivityEvent } from '@/features/activity/lib/types'
@@ -32,34 +32,36 @@ export function ActivityFeed() {
   const events = query.data?.pages.flatMap((page) => page.events)
 
   return (
-    <div className="mx-auto w-full max-w-3xl">
+    <>
       <PageHeader title="Activity" />
       {events ? (
         <>
           {groupByDay(events).map((group) => (
             <DayGroup key={group.day} {...group} />
           ))}
-          <div className="mt-4 flex items-center gap-4 border-t pt-5">
-            {query.hasNextPage ? (
-              <Button
-                variant="secondary"
-                disabled={query.isFetchingNextPage}
-                onClick={() => void query.fetchNextPage()}
-              >
-                {query.isFetchingNextPage
-                  ? 'Loading…'
-                  : query.isFetchNextPageError
-                    ? 'Try Again'
-                    : 'Show Earlier'}
-              </Button>
-            ) : null}
-            <p role="status" className="text-sm text-muted-foreground">
-              {query.isFetchNextPageError
-                ? 'The earlier events could not load.'
-                : query.hasNextPage
-                  ? `${plural(events.length, 'event')} shown`
-                  : 'That is everything so far.'}
-            </p>
+          <div className="mt-4 grid border-t pt-5 lg:mt-6 lg:grid-cols-4 lg:gap-x-8">
+            <div className="flex items-center gap-4 lg:col-span-3 lg:col-start-2">
+              {query.hasNextPage ? (
+                <Button
+                  variant="secondary"
+                  disabled={query.isFetchingNextPage}
+                  onClick={() => void query.fetchNextPage()}
+                >
+                  {query.isFetchingNextPage
+                    ? 'Loading…'
+                    : query.isFetchNextPageError
+                      ? 'Try Again'
+                      : 'Show Earlier'}
+                </Button>
+              ) : null}
+              <p role="status" className="text-sm text-muted-foreground">
+                {query.isFetchNextPageError
+                  ? 'The earlier events could not load.'
+                  : query.hasNextPage
+                    ? `${plural(events.length, 'event')} shown`
+                    : 'That is everything so far.'}
+              </p>
+            </div>
           </div>
         </>
       ) : query.isError ? (
@@ -67,41 +69,63 @@ export function ActivityFeed() {
       ) : (
         <FeedSkeleton />
       )}
-    </div>
+    </>
   )
 }
 
+// Wide screens keep the days in a column of their own, narrow ones put each above its events.
+const DAY_GRID = 'pt-6 lg:mt-6 lg:grid lg:grid-cols-4 lg:gap-x-8 lg:border-t'
+
 function FeedSkeleton() {
   return (
-    <ul aria-busy="true" aria-label="Loading Activity" className="mt-8 flex flex-col gap-8">
-      {['a', 'b', 'c', 'd', 'e', 'f'].map((key) => (
-        <li key={key} className="flex gap-3">
-          <div className="size-8 shrink-0 overflow-hidden rounded-full">
-            <Skeleton fill />
+    <div aria-busy="true" aria-label="Loading Activity" className={DAY_GRID}>
+      <div className="pb-4 lg:pt-1.5">
+        <TextPlaceholder className="w-24" />
+      </div>
+      <div className="lg:col-span-3">
+        {['a', 'b', 'c', 'd', 'e'].map((key) => (
+          <div key={key} className="group/event relative flex gap-3 pb-7">
+            <EventLine />
+            <Placeholder className="size-8 rounded-full" />
+            <div className="min-w-0 flex-1 pt-1.5">
+              <div className="flex justify-between gap-3">
+                <TextPlaceholder className="w-64" />
+                <TextPlaceholder className="w-14 max-sm:hidden" />
+              </div>
+              <TextPlaceholder className="mt-2.5 w-40" />
+              <TextPlaceholder size="xs" className="mt-3 w-32" />
+            </div>
           </div>
-          <div className="h-14 flex-1">
-            <Skeleton fill />
-          </div>
-        </li>
-      ))}
-    </ul>
+        ))}
+      </div>
+    </div>
   )
 }
 
 function DayGroup({ day, events }: { day: string; events: ActivityEvent[] }) {
   return (
-    <section aria-label={`${dayLabel(day)}, ${formatDay(day)}`} className="pt-6">
-      <div className="flex items-baseline gap-2 pb-4">
+    <section aria-label={`${dayLabel(day)}, ${formatDay(day)}`} className={DAY_GRID}>
+      <div className="flex items-baseline gap-2 pb-4 lg:sticky lg:top-0 lg:self-start lg:pt-1.5">
         <h2 className="font-heading text-sm font-semibold">{dayLabel(day)}</h2>
         <span className="text-xs text-muted-foreground">{formatDay(day)}</span>
-        <span aria-hidden="true" className="h-px flex-1 self-center bg-border" />
+        <span aria-hidden="true" className="h-px flex-1 self-center bg-border lg:hidden" />
       </div>
-      <ol>
+      <ol className="lg:col-span-3">
         {events.map((event) => (
           <EventItem key={event.id} event={event} />
         ))}
       </ol>
     </section>
+  )
+}
+
+// Ties an event to the one below it.
+function EventLine() {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute top-10 bottom-2 left-4 w-px bg-border group-last/event:hidden"
+    />
   )
 }
 
@@ -119,10 +143,7 @@ function EventItem({ event }: { event: ActivityEvent }) {
   const { icon: Icon, tone } = BADGES[event.type]
   return (
     <li className="group/event relative flex gap-3 pb-7 last:pb-2">
-      <span
-        aria-hidden="true"
-        className="absolute top-10 bottom-2 left-4 w-px bg-border group-last/event:hidden"
-      />
+      <EventLine />
       <Face person={event.actor}>
         <FaceBadge size="icon" tone={tone}>
           <Icon aria-hidden="true" />
@@ -228,7 +249,7 @@ function Detail({ event }: { event: ActivityEvent }) {
                 alt={photo.alt}
                 width={400}
                 height={300}
-                className="aspect-4/3 w-full rounded-md object-cover"
+                className="aspect-4/3 w-full rounded-md bg-muted object-cover"
               />
             </li>
           ))}

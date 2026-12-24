@@ -15,6 +15,7 @@ import { ClientLogo } from '@/components/client-logo'
 import { Face } from '@/components/face'
 import { MalhamMark } from '@/components/icons'
 import { LazyMount } from '@/components/lazy-mount'
+import { Placeholder, TextPlaceholder } from '@/components/placeholder'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -24,7 +25,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Kbd } from '@/components/ui/kbd'
-import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
 import { meOptions } from '@/features/people/api/queries'
 import { projectListOptions } from '@/features/projects/api/queries'
@@ -149,21 +149,29 @@ function MainNav() {
 // Jumps between boards. Each project preloads on hover, like every other link.
 function ProjectSwitcher() {
   const { projectId } = useParams({ strict: false })
-  const { data: projects } = useQuery(projectListOptions())
+  const { data: projects, isPending } = useQuery(projectListOptions())
   const current = projects?.find((project) => project.id === projectId)
+  // On a board, naming it has to wait for the list.
+  const isWaiting = isPending && projectId !== undefined
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
           <Button variant="ghost">
-            {current ? (
+            {isWaiting ? (
+              <Placeholder className="size-5" />
+            ) : current ? (
               <ClientLogo client={current.client} />
             ) : (
               <LayoutGridIcon aria-hidden="true" />
             )}
             <span className="max-w-48 truncate max-sm:max-w-24">
-              {current?.client.name ?? 'All Projects'}
+              {isWaiting ? (
+                <TextPlaceholder className="w-20" />
+              ) : (
+                (current?.client.name ?? 'All Projects')
+              )}
             </span>
             <span className="text-muted-foreground">
               <ChevronsUpDownIcon aria-hidden="true" />
@@ -238,13 +246,7 @@ function UserMenu() {
           />
         }
       >
-        {me ? (
-          <Face person={me} />
-        ) : (
-          <span className="block size-8 overflow-hidden rounded-full">
-            <Skeleton fill />
-          </span>
-        )}
+        {me ? <Face person={me} /> : <Placeholder className="size-8 rounded-full" />}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" size="sm">
         {me ? (

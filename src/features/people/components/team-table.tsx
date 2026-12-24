@@ -13,6 +13,7 @@ import { KeyRoundIcon, MailIcon } from 'lucide-react'
 
 import { DataTable } from '@/components/data-table'
 import { Face } from '@/components/face'
+import { MediaPlaceholder, Placeholder, TextPlaceholder } from '@/components/placeholder'
 import { Strong } from '@/components/strong'
 import { FacetFilter, SortHeader } from '@/components/table-tools'
 import { Badge } from '@/components/ui/badge'
@@ -38,6 +39,7 @@ const columns = column.columns([
   column.accessor('name', {
     sortFn: 'text',
     header: ({ column: self }) => <SortHeader column={self}>Member</SortHeader>,
+    meta: { skeleton: <MediaPlaceholder shape="photo" /> },
     cell: ({ row }) => (
       <div className="flex min-w-0 items-center gap-3 max-sm:gap-2">
         <Face person={row.original} />
@@ -51,13 +53,17 @@ const columns = column.columns([
   column.accessor('email', {
     enableSorting: false,
     header: 'Email',
-    meta: { width: 'w-64', hideBelow: 'lg' },
+    meta: { width: 'w-64', hideBelow: 'lg', skeleton: <TextPlaceholder className="w-36" /> },
     cell: (info) => <span className="text-muted-foreground">{info.getValue()}</span>,
   }),
   column.accessor('access', {
     enableSorting: false,
     header: 'Access',
-    meta: { width: 'w-28', hideBelow: 'sm' },
+    meta: {
+      width: 'w-28',
+      hideBelow: 'sm',
+      skeleton: <Placeholder className="h-5 w-14 rounded-full" />,
+    },
     cell: (info) => (
       <Badge variant={info.getValue() === 'Editor' ? 'outline' : 'secondary'}>
         {info.getValue()}
@@ -68,7 +74,7 @@ const columns = column.columns([
     sortFn: 'basic',
     sortDescFirst: true,
     header: ({ column: self }) => <SortHeader column={self}>Last Active</SortHeader>,
-    meta: { width: 'w-32', hideBelow: 'sm' },
+    meta: { width: 'w-32', hideBelow: 'sm', skeleton: <TextPlaceholder className="w-16" /> },
     cell: (info) => {
       const at = info.getValue()
       const day = toDay(new Date(at))
@@ -89,7 +95,7 @@ const columns = column.columns([
         </span>
       </SortHeader>
     ),
-    meta: { width: 'w-28 max-sm:w-18' },
+    meta: { width: 'w-28 max-sm:w-18', skeleton: <TextPlaceholder className="ml-auto w-4" /> },
     cell: (info) => (
       <span className="block text-right font-medium tabular-nums">{info.getValue()}</span>
     ),

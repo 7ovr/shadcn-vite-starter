@@ -14,6 +14,7 @@ import { MailIcon } from 'lucide-react'
 import { ClientLogo } from '@/components/client-logo'
 import { DataTable } from '@/components/data-table'
 import { Face } from '@/components/face'
+import { MediaPlaceholder, TextPlaceholder } from '@/components/placeholder'
 import { Strong } from '@/components/strong'
 import { SortHeader } from '@/components/table-tools'
 import { buttonVariants } from '@/components/ui/button'
@@ -38,6 +39,7 @@ const columns = column.columns([
   column.accessor('name', {
     sortFn: 'text',
     header: ({ column: self }) => <SortHeader column={self}>Client</SortHeader>,
+    meta: { skeleton: <MediaPlaceholder shape="logo" lines={1} /> },
     cell: ({ row }) => (
       <div className="flex min-w-0 items-center gap-3 max-sm:gap-2">
         <ClientLogo client={row.original} size="lg" />
@@ -56,7 +58,7 @@ const columns = column.columns([
     id: 'contact',
     enableSorting: false,
     header: 'Contact',
-    meta: { width: 'w-64', hideBelow: 'sm' },
+    meta: { width: 'w-64', hideBelow: 'sm', skeleton: <MediaPlaceholder shape="photo" /> },
     cell: ({ row }) => (
       <div className="flex min-w-0 items-center gap-3">
         <Face person={row.original.contact} />
@@ -71,7 +73,7 @@ const columns = column.columns([
     id: 'email',
     enableSorting: false,
     header: 'Email',
-    meta: { width: 'w-56', hideBelow: 'lg' },
+    meta: { width: 'w-56', hideBelow: 'lg', skeleton: <TextPlaceholder className="w-36" /> },
     cell: (info) => <span className="text-muted-foreground">{info.getValue()}</span>,
   }),
   column.accessor('paid', {
@@ -82,7 +84,11 @@ const columns = column.columns([
         Paid
       </SortHeader>
     ),
-    meta: { width: 'w-24', hideBelow: 'sm' },
+    meta: {
+      width: 'w-24',
+      hideBelow: 'sm',
+      skeleton: <TextPlaceholder className="ml-auto w-14" />,
+    },
     cell: (info) => (
       <span className="block text-right text-muted-foreground tabular-nums">
         {formatMoney(info.getValue())}
@@ -97,7 +103,7 @@ const columns = column.columns([
         Owed
       </SortHeader>
     ),
-    meta: { width: 'w-24' },
+    meta: { width: 'w-24', skeleton: <TextPlaceholder className="ml-auto w-12" /> },
     cell: (info) => (
       <span className="block text-right font-medium tabular-nums">
         {info.getValue() ? formatMoney(info.getValue()) : '-'}

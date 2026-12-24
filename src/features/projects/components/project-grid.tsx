@@ -6,6 +6,7 @@ import { ClientLogo } from '@/components/client-logo'
 import { Face } from '@/components/face'
 import { LoadError } from '@/components/load-error'
 import { PageHeader } from '@/components/page-header'
+import { TextPlaceholder } from '@/components/placeholder'
 import { Strong } from '@/components/strong'
 import { AvatarGroup } from '@/components/ui/avatar'
 import { buttonVariants } from '@/components/ui/button'
@@ -25,6 +26,8 @@ export function ProjectGrid() {
           <p className="text-sm text-muted-foreground">
             <Strong>{next.name}</Strong> goes live first, on {formatDay(next.liveOn)}.
           </p>
+        ) : query.isPending ? (
+          <TextPlaceholder className="w-48" />
         ) : null}
       </PageHeader>
       {query.data ? (
@@ -46,7 +49,7 @@ function ProjectCard({ project, isFirstRow }: { project: ProjectSummary; isFirst
   return (
     // Four shared rows keep the parts of neighbouring cards level.
     <li className="group/project relative row-span-4 grid grid-cols-1 gap-0 sm:grid-rows-subgrid">
-      <div className="overflow-hidden rounded-2xl">
+      <div className="overflow-hidden rounded-2xl bg-muted">
         <img
           src={project.cover}
           alt={project.coverAlt}

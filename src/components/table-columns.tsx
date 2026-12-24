@@ -1,4 +1,5 @@
 import type { CellData, RowData, TableFeatures } from '@tanstack/react-table'
+import type { ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 
@@ -8,6 +9,8 @@ export type ColumnLayout = {
   width?: string
   // Narrower screens skip this column, so the table fits without scrolling sideways.
   hideBelow?: 'sm' | 'lg'
+  // What the cell shows while the rows load. Skip it for buttons, which stay empty.
+  skeleton?: ReactNode
 }
 
 declare module '@tanstack/react-table' {

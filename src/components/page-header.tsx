@@ -2,7 +2,7 @@
 export function PageHeader({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-6 gap-y-2">
-      <h1 className="font-heading text-3xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="font-heading text-3xl leading-10 font-semibold tracking-tight">{title}</h1>
       {children}
     </div>
   )

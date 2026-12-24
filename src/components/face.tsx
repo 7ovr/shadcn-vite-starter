@@ -19,7 +19,11 @@ export function Face({
     <Avatar size={size} title={named ? person.name : undefined}>
       <AvatarImage src={person.photo} alt={named ? person.name : ''} />
       <AvatarFallback>
-        <UserIcon aria-hidden="true" className="size-4" />
+        {/* Late enough that a photo on its way never flashes the icon first. */}
+        <UserIcon
+          aria-hidden="true"
+          className="size-4 animate-in delay-700 fill-mode-both fade-in"
+        />
       </AvatarFallback>
       {children}
     </Avatar>

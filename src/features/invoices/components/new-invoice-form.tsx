@@ -108,7 +108,13 @@ export function NewInvoiceForm() {
                         aria-describedby={errors.length > 0 ? 'client-error' : undefined}
                       >
                         <SelectValue
-                          placeholder={clients.isError ? 'Could Not Load' : 'Choose A Client'}
+                          placeholder={
+                            clients.data
+                              ? 'Choose A Client'
+                              : clients.isError
+                                ? 'Could Not Load'
+                                : 'Loading…'
+                          }
                         />
                       </SelectTrigger>
                       <SelectContent align="start" alignItemWithTrigger={false}>

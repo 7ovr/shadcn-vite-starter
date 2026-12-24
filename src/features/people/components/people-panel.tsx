@@ -2,6 +2,7 @@ import { getRouteApi } from '@tanstack/react-router'
 import { SearchXIcon } from 'lucide-react'
 
 import { LoadError } from '@/components/load-error'
+import { TextPlaceholder } from '@/components/placeholder'
 import { SectionState } from '@/components/state-view'
 import { SearchField } from '@/components/table-tools'
 import { Button } from '@/components/ui/button'
@@ -24,6 +25,7 @@ export function PeoplePanel({
   minHeight: string
   query: {
     data?: unknown[]
+    isPending: boolean
     isError: boolean
     isFetching: boolean
     refetch: () => Promise<unknown>
@@ -78,12 +80,10 @@ export function PeoplePanel({
           children
         )}
       </div>
-      <p
-        aria-live="polite"
-        className="flex min-h-13 items-center border-t px-4 py-2.5 text-sm text-muted-foreground"
-      >
-        <span>{isEmpty ? null : footer}</span>
-      </p>
+      <div className="flex min-h-13 items-center border-t px-4 py-2.5 text-sm text-muted-foreground">
+        {query.isPending ? <TextPlaceholder className="w-40" /> : null}
+        <p aria-live="polite">{isEmpty ? null : footer}</p>
+      </div>
     </div>
   )
 }

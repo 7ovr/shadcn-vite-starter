@@ -19,6 +19,9 @@ export function createAppRouter({
     defaultPreload: 'intent',
     // Loaders always run on preload; Query decides whether the cached data is still fresh.
     defaultPreloadStaleTime: 0,
+    // A page that waits for its data says so quickly, and long enough not to flicker.
+    defaultPendingMs: 100,
+    defaultPendingMinMs: 300,
     scrollRestoration: true,
     // Each route catches its own errors, so the layout and header stay on screen.
     defaultErrorComponent: RouteError,
