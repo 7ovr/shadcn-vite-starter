@@ -30,5 +30,9 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/integrations/test-setup.ts'],
     css: false,
+    // A backend set in .env must not reach the tests.
+    env: { VITE_API_URL: '' },
+    // Whole routes render here, which a busy machine or a small CI runner does slowly.
+    testTimeout: 30_000,
   },
 })

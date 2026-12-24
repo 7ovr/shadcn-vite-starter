@@ -6,8 +6,8 @@ import { cn } from '@/lib/utils'
 export type ColumnLayout = {
   // A Tailwind width class for the column, such as w-24; columns without one share the rest.
   width?: string
-  // Phones skip this column, so the table fits without scrolling sideways.
-  hideOnMobile?: boolean
+  // Narrower screens skip this column, so the table fits without scrolling sideways.
+  hideBelow?: 'sm' | 'lg'
 }
 
 declare module '@tanstack/react-table' {
@@ -28,7 +28,11 @@ export function TableColGroup({ columns }: { columns: readonly ColumnLayout[] })
           // Columns never reorder, so their position is a stable key.
           // oxlint-disable-next-line react/no-array-index-key
           key={index}
-          className={cn(column.width, column.hideOnMobile && 'max-sm:hidden')}
+          className={cn(
+            column.width,
+            column.hideBelow === 'sm' && 'max-sm:hidden',
+            column.hideBelow === 'lg' && 'max-lg:hidden',
+          )}
         />
       ))}
     </colgroup>

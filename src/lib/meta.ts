@@ -1,6 +1,6 @@
-export const SITE_NAME = '7Ovr Starter'
+export const SITE_NAME = 'Malham'
 
-// Head tags for a route: "Page - 7Ovr Starter", plus a description for search results and link previews.
+// Head tags for a route: "Page - Malham", plus a description for search results and link previews.
 export function pageMeta({ title, description }: { title?: string; description: string }) {
   return {
     meta: [

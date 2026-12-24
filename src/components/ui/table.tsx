@@ -57,15 +57,15 @@ function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
 
 function TableHead({
   className,
-  hideOnMobile = false,
+  hideBelow,
   ...props
-}: React.ComponentProps<'th'> & { hideOnMobile?: boolean }) {
+}: React.ComponentProps<'th'> & { hideBelow?: 'sm' | 'lg' }) {
   return (
     <th
       data-slot="table-head"
-      data-hide-mobile={hideOnMobile || undefined}
+      data-hide-below={hideBelow}
       className={cn(
-        'h-10 px-2 text-left align-middle text-xs font-normal whitespace-nowrap text-muted-foreground data-hide-mobile:max-sm:hidden [&:has([role=checkbox])]:pr-0',
+        'h-10 px-2 text-left align-middle text-xs font-normal whitespace-nowrap text-muted-foreground data-[hide-below=lg]:max-lg:hidden data-[hide-below=sm]:max-sm:hidden [&:has([role=checkbox])]:pr-0',
         className,
       )}
       {...props}
@@ -75,15 +75,15 @@ function TableHead({
 
 function TableCell({
   className,
-  hideOnMobile = false,
+  hideBelow,
   ...props
-}: React.ComponentProps<'td'> & { hideOnMobile?: boolean }) {
+}: React.ComponentProps<'td'> & { hideBelow?: 'sm' | 'lg' }) {
   return (
     <td
       data-slot="table-cell"
-      data-hide-mobile={hideOnMobile || undefined}
+      data-hide-below={hideBelow}
       className={cn(
-        'p-2 align-middle whitespace-nowrap data-hide-mobile:max-sm:hidden [&:has([role=checkbox])]:pr-0',
+        'p-2 align-middle whitespace-nowrap data-[hide-below=lg]:max-lg:hidden data-[hide-below=sm]:max-sm:hidden [&:has([role=checkbox])]:pr-0',
         className,
       )}
       {...props}

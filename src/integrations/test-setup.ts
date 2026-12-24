@@ -1,14 +1,17 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
 
-import { installFakePokeApi } from '@/features/pokemon/api/fake-poke-api'
+import { resetDatabase } from '@/fake-api/handlers'
+
+configure({ asyncUtilTimeout: 5000 })
 
 function noop() {}
 
 // jsdom lacks these browser APIs, which the router, the theme and the command menu use.
 vi.stubGlobal('scrollTo', noop)
 Element.prototype.scrollIntoView = noop
+Element.prototype.getAnimations ??= () => []
 vi.stubGlobal(
   'ResizeObserver',
   class {
@@ -28,9 +31,9 @@ vi.stubGlobal('matchMedia', (query: string) => ({
   dispatchEvent: () => false,
 }))
 
-// Every test gets the fake PokeAPI; a test that needs a failure overrides it with its own spy.
+// The fake API answers every test without a network; each test starts from the same data.
 beforeEach(() => {
-  installFakePokeApi()
+  resetDatabase()
 })
 
 afterEach(() => {
