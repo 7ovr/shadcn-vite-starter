@@ -13,7 +13,6 @@ import { KeyRoundIcon, MailIcon } from 'lucide-react'
 
 import { DataTable } from '@/components/data-table'
 import { Face } from '@/components/face'
-import { LoadError } from '@/components/load-error'
 import { Strong } from '@/components/strong'
 import { FacetFilter, SortHeader } from '@/components/table-tools'
 import { Badge } from '@/components/ui/badge'
@@ -40,7 +39,7 @@ const columns = column.columns([
     sortFn: 'text',
     header: ({ column: self }) => <SortHeader column={self}>Member</SortHeader>,
     cell: ({ row }) => (
-      <div className="flex min-w-0 items-center gap-3">
+      <div className="flex min-w-0 items-center gap-3 max-sm:gap-2">
         <Face person={row.original} />
         <div className="min-w-0">
           <p className="truncate font-medium">{row.original.name}</p>
@@ -85,10 +84,12 @@ const columns = column.columns([
     sortDescFirst: true,
     header: ({ column: self }) => (
       <SortHeader column={self} align="end">
-        Open Tasks
+        <span>
+          <span className="max-sm:sr-only">Open </span>Tasks
+        </span>
       </SortHeader>
     ),
-    meta: { width: 'w-28' },
+    meta: { width: 'w-28 max-sm:w-18' },
     cell: (info) => (
       <span className="block text-right font-medium tabular-nums">{info.getValue()}</span>
     ),
@@ -96,7 +97,7 @@ const columns = column.columns([
   column.display({
     id: 'actions',
     header: () => <span className="sr-only">Actions</span>,
-    meta: { width: 'w-14' },
+    meta: { width: 'w-14 max-sm:w-13' },
     cell: ({ row }) => (
       <a
         href={`mailto:${row.original.email}`}
@@ -131,11 +132,11 @@ export function TeamTable() {
     enableSortingRemoval: false,
   })
 
-  if (query.isError && !query.data) return <LoadError what="The team" query={query} />
   const openTasks = query.data?.reduce((sum, member) => sum + member.openTasks, 0) ?? 0
   return (
     <PeoplePanel
       what="Members"
+      minHeight="min-h-116.5"
       filters={
         <FacetFilter
           label="Access"
@@ -151,7 +152,7 @@ export function TeamTable() {
           }
         />
       }
-      isEmpty={query.data?.length === 0}
+      query={query}
       footer={
         query.data ? (
           <>

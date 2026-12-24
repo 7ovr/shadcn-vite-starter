@@ -1,7 +1,8 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
+import { http } from '@/integrations/axios'
 import { renderRoute } from '@/lib/test-utils'
 
 describe('router', () => {
@@ -48,5 +49,14 @@ describe('router', () => {
     await renderRoute(path)
 
     await waitFor(() => expect(document.title).toBe(title))
+  })
+
+  it('does not call a project that failed to load missing', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(http, 'get').mockRejectedValue(new Error('Offline'))
+    await renderRoute('/projects/byrness-booking-site')
+
+    expect(await screen.findByRole('heading', { name: 'Something Went Wrong' })).toBeVisible()
+    expect(document.title).toBe('Project - Malham')
   })
 })

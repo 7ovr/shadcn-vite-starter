@@ -166,7 +166,7 @@ export function RevenueReport() {
   )
 }
 
-// Browsers remember a failed module, so only a reload downloads it again.
+// Chrome remembers a failed module, so only a reload downloads it again.
 function ChartError() {
   return (
     <SectionState

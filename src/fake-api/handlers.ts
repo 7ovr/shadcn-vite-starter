@@ -11,6 +11,7 @@ import type { ClientRecord, Member } from '@/features/people/lib/types'
 import type { Project, ProjectSummary, TaskChange } from '@/features/projects/lib/types'
 import type { Revenue } from '@/features/revenue/lib/types'
 import { addDays, toDay } from '@/lib/days'
+import { linesAmount } from '@/lib/money'
 import type { Client } from '@/lib/types'
 
 export class ApiError extends Error {
@@ -198,7 +199,7 @@ function createInvoice(input: NewInvoice): Invoice {
     issuedOn: toDay(),
     dueOn: addDays(toDay(), input.termDays),
     paidOn: null,
-    amount: input.lines.reduce((total, item) => total + item.hours * item.rate, 0),
+    amount: linesAmount(input.lines),
   }
   db.invoices.unshift(invoice)
   record('grace', project.clientId, {

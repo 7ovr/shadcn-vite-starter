@@ -47,7 +47,7 @@ export function InvoicePreview({
           <dt className="mb-1 text-xs font-medium text-muted-foreground">From</dt>
           <dd>
             <p className="font-medium">Wylam</p>
-            <p className="wrap-anywhere text-muted-foreground">grace@wylam.example</p>
+            <Email address="grace@wylam.example" />
           </dd>
         </div>
         <div className="min-w-0">
@@ -59,7 +59,7 @@ export function InvoicePreview({
                   <ClientLogo client={client} size="xs" />
                   <span className="truncate">{client.name}</span>
                 </p>
-                <p className="wrap-anywhere text-muted-foreground">{client.contact.email}</p>
+                <Email address={client.contact.email} />
               </>
             ) : (
               <p className="text-muted-foreground">No client yet</p>
@@ -118,5 +118,17 @@ function Engraving() {
         />
       ))}
     </svg>
+  )
+}
+
+// A narrow column breaks the address before the "@", not in the middle of a word.
+function Email({ address }: { address: string }) {
+  const at = address.lastIndexOf('@')
+  return (
+    <p className="wrap-anywhere text-muted-foreground">
+      {address.slice(0, at)}
+      <wbr />
+      {address.slice(at)}
+    </p>
   )
 }

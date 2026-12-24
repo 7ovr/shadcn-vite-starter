@@ -37,7 +37,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { invoiceListOptions, usePayInvoices } from '@/features/invoices/api/queries'
-import { InvoiceStatusBadge } from '@/features/invoices/components/invoice-status'
+import {
+  InvoiceStatusBadge,
+  InvoiceStatusIcon,
+} from '@/features/invoices/components/invoice-status'
 import type { InvoiceSearch } from '@/features/invoices/lib/search'
 import {
   METHODS,
@@ -80,12 +83,15 @@ const columns = column.columns([
     sortDescFirst: false,
     header: ({ column: self }) => <SortHeader column={self}>Client</SortHeader>,
     cell: ({ row }) => (
-      <div className="flex min-w-0 items-center gap-3">
+      <div className="flex min-w-0 items-center gap-3 max-sm:gap-2">
         <ClientLogo client={row.original.client} size="lg" />
         <div className="min-w-0">
           <p className="truncate font-medium">{row.original.client.name}</p>
-          <p className="truncate text-xs text-muted-foreground tabular-nums">
-            Invoice {row.original.number}
+          <p className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
+            <span className="sm:hidden">
+              <InvoiceStatusIcon status={row.original.status} />
+            </span>
+            <span className="truncate">Invoice {row.original.number}</span>
           </p>
         </div>
       </div>
@@ -118,8 +124,8 @@ const columns = column.columns([
   }),
   column.accessor('status', {
     enableSorting: false,
-    header: () => <span className="max-sm:sr-only">Status</span>,
-    meta: { width: 'w-28 max-sm:w-11' },
+    header: 'Status',
+    meta: { width: 'w-28', hideBelow: 'sm' },
     cell: (info) => <InvoiceStatusBadge status={info.getValue()} />,
   }),
   column.accessor('amount', {
@@ -129,7 +135,7 @@ const columns = column.columns([
         Amount
       </SortHeader>
     ),
-    meta: { width: 'w-24 max-sm:w-20' },
+    meta: { width: 'w-24' },
     cell: (info) => (
       <span className="block text-right font-medium tabular-nums">
         {formatMoney(info.getValue())}
@@ -139,7 +145,7 @@ const columns = column.columns([
   column.display({
     id: 'actions',
     header: () => <span className="sr-only">Actions</span>,
-    meta: { width: 'w-14 max-sm:w-12' },
+    meta: { width: 'w-14 max-sm:w-13' },
     cell: ({ row }) => <RowActions invoice={row.original} />,
   }),
 ])

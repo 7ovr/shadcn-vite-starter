@@ -14,7 +14,6 @@ import { MailIcon } from 'lucide-react'
 import { ClientLogo } from '@/components/client-logo'
 import { DataTable } from '@/components/data-table'
 import { Face } from '@/components/face'
-import { LoadError } from '@/components/load-error'
 import { Strong } from '@/components/strong'
 import { SortHeader } from '@/components/table-tools'
 import { buttonVariants } from '@/components/ui/button'
@@ -40,13 +39,13 @@ const columns = column.columns([
     sortFn: 'text',
     header: ({ column: self }) => <SortHeader column={self}>Client</SortHeader>,
     cell: ({ row }) => (
-      <div className="flex min-w-0 items-center gap-3">
+      <div className="flex min-w-0 items-center gap-3 max-sm:gap-2">
         <ClientLogo client={row.original} size="lg" />
         <Link
           to="/invoices"
           search={{ search: row.original.name }}
           aria-label={`Invoices For ${row.original.name}`}
-          className="truncate rounded-sm font-medium outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="line-clamp-2 rounded-sm font-medium whitespace-normal outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           {row.original.name}
         </Link>
@@ -108,7 +107,7 @@ const columns = column.columns([
   column.display({
     id: 'actions',
     header: () => <span className="sr-only">Actions</span>,
-    meta: { width: 'w-14' },
+    meta: { width: 'w-14 max-sm:w-13' },
     cell: ({ row }) => (
       <a
         href={`mailto:${row.original.contact.email}`}
@@ -141,13 +140,13 @@ export function ClientsTable() {
     enableSortingRemoval: false,
   })
 
-  if (query.isError && !query.data) return <LoadError what="The clients" query={query} />
   const owing = query.data?.filter((client) => client.outstanding > 0) ?? []
   const owed = owing.reduce((sum, client) => sum + client.outstanding, 0)
   return (
     <PeoplePanel
       what="Clients"
-      isEmpty={query.data?.length === 0}
+      minHeight="min-h-83 sm:min-h-90"
+      query={query}
       footer={
         query.data ? (
           <>

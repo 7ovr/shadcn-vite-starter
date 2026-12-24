@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { METHODS, type NewInvoice } from '@/features/invoices/lib/types'
+import { lineAmount, linesAmount } from '@/lib/money'
 
 export const TERMS = [
   { value: 7, label: '7 Days' },
@@ -49,10 +50,10 @@ export const EMPTY_DRAFT: InvoiceDraft = {
   lines: [EMPTY_LINE],
 }
 
-export const lineTotal = ({ hours, rate }: DraftLine) => Number(hours) * Number(rate) || 0
+export const lineTotal = ({ hours, rate }: DraftLine) => lineAmount(Number(hours), Number(rate))
 
 export const draftTotal = (lines: DraftLine[]) =>
-  lines.reduce((sum, line) => sum + lineTotal(line), 0)
+  linesAmount(lines.map(({ hours, rate }) => ({ hours: Number(hours), rate: Number(rate) })))
 
 export function toNewInvoice({ lines, ...draft }: InvoiceDraft): NewInvoice {
   return {

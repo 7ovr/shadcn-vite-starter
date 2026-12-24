@@ -52,7 +52,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       type: 'error',
       title: 'Search Could Not Load',
       description: 'Check your connection and reload the page.',
-      // Browsers remember a failed module, so only a reload downloads it again.
+      // Chrome remembers a failed module, so only a reload downloads it again.
       actionProps: { children: 'Reload', onClick: () => window.location.reload() },
     })
   }

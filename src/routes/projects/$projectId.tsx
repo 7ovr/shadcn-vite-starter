@@ -22,9 +22,9 @@ export const Route = createFileRoute('/projects/$projectId')({
       throw error
     }
   },
-  head: ({ loaderData }) =>
+  head: ({ loaderData, match }) =>
     pageMeta({
-      title: loaderData?.title ?? 'Project Not Found',
+      title: loaderData?.title ?? (match.status === 'notFound' ? 'Project Not Found' : 'Project'),
       description: 'What is being built, what waits for the client and what they have signed off.',
     }),
   pendingComponent: BoardSkeleton,

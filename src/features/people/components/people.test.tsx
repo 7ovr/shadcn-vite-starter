@@ -1,7 +1,8 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
+import { http } from '@/integrations/axios'
 import { bodyRows, renderRoute } from '@/lib/test-utils'
 
 describe('People', () => {
@@ -36,5 +37,13 @@ describe('People', () => {
 
     expect(await screen.findByText(/across 1 person/)).toBeInTheDocument()
     expect(router.state.location.search).toMatchObject({ search: 'design lead' })
+  })
+
+  it('keeps the search in place when the list fails to load', async () => {
+    vi.spyOn(http, 'get').mockRejectedValue(new Error('Offline'))
+    await renderRoute('/people')
+
+    expect(await screen.findByText(/The clients could not load/)).toBeInTheDocument()
+    expect(screen.getByRole('searchbox')).toBeInTheDocument()
   })
 })
