@@ -72,10 +72,7 @@ function PaidBar({ x, y, width, height, payload }: BarShapeProps) {
           y={y + height - 12}
           textAnchor="middle"
           fontSize={12}
-          className={cn(
-            'font-medium tabular-nums',
-            isBest ? 'fill-primary-foreground' : 'fill-foreground',
-          )}
+          className={cn('font-medium', isBest ? 'fill-primary-foreground' : 'fill-foreground')}
         >
           {formatCompactMoney(paid)}
         </text>

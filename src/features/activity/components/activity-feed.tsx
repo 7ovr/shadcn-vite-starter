@@ -154,10 +154,7 @@ function EventItem({ event }: { event: ActivityEvent }) {
           <p className="min-w-0 flex-1 text-sm wrap-break-word text-muted-foreground">
             <Strong>{event.actor.name}</Strong> <Sentence event={event} />
           </p>
-          <time
-            dateTime={event.at}
-            className="shrink-0 text-xs leading-5 text-muted-foreground tabular-nums"
-          >
+          <time dateTime={event.at} className="shrink-0 text-xs leading-5 text-muted-foreground">
             {timeAgo(event.at)}
           </time>
         </div>
@@ -303,7 +300,7 @@ function LaneBadge({ lane }: { lane: LaneId }) {
 
 function Facts({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground tabular-nums">
+    <p className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
       {children}
     </p>
   )
@@ -311,7 +308,7 @@ function Facts({ children }: { children: React.ReactNode }) {
 
 function Quote({ children }: { children: React.ReactNode }) {
   return (
-    <blockquote className="mt-2.5 rounded-lg bg-secondary px-3.5 py-2.5 text-sm leading-6 text-secondary-foreground">
+    <blockquote className="mt-2.5 w-fit max-w-2xl rounded-lg bg-secondary px-3.5 py-2.5 text-sm leading-6 text-secondary-foreground">
       {children}
     </blockquote>
   )

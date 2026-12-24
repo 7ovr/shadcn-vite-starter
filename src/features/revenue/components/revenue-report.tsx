@@ -58,7 +58,7 @@ export function RevenueReport() {
   return (
     <>
       <PageHeader title="Revenue">
-        <div className="flex gap-2 max-sm:w-full">
+        <div className="flex gap-2 max-sm:w-full max-sm:*:flex-1">
           <Select
             items={clientItems}
             value={clientId ?? ALL_CLIENTS}
@@ -111,10 +111,10 @@ export function RevenueReport() {
         <LoadError what="The revenue" query={query} />
       ) : (
         <>
-          <div className="mt-6 flex min-h-23 flex-col justify-between gap-x-8 gap-y-2 border-t pt-6 sm:min-h-18 sm:flex-row sm:items-end">
+          <div className="mt-6 flex min-h-23 flex-col justify-between gap-x-8 gap-y-2 border-t pt-6 sm:min-h-18 sm:flex-row sm:items-baseline">
             {query.data ? (
               <>
-                <p className="font-heading text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
+                <p className="font-heading text-4xl font-semibold tracking-tight lining-nums tabular-nums sm:text-5xl">
                   {formatMoney(query.data.paid)}
                 </p>
                 <p className="text-sm text-muted-foreground">

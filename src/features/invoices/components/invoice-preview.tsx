@@ -26,13 +26,13 @@ export function InvoicePreview({
         Wylam
       </p>
 
-      <div className="relative isolate mt-6 flex flex-wrap items-end justify-between gap-5 overflow-hidden rounded-xl bg-primary p-5 text-primary-foreground">
+      <div className="relative isolate mt-6 grid items-end gap-x-6 gap-y-5 overflow-hidden rounded-xl bg-primary p-5 text-primary-foreground sm:grid-cols-2">
         <Engraving />
         <div>
           <h2 className="font-heading text-3xl font-semibold tracking-tight">Invoice</h2>
           <p className="mt-1 text-sm font-medium">Draft</p>
         </div>
-        <dl className="grid grid-cols-2 gap-x-5 gap-y-1 text-sm tabular-nums">
+        <dl className="grid grid-cols-2 gap-x-5 gap-y-1 text-sm">
           <dt>Issued</dt>
           <dd className="text-right">{formatFullDay(today)}</dd>
           <dt>Due</dt>
@@ -42,7 +42,7 @@ export function InvoicePreview({
         </dl>
       </div>
 
-      <dl className="mt-6 grid grid-cols-2 gap-6 border-b pb-6 text-sm leading-6">
+      <dl className="mt-6 grid grid-cols-2 gap-4 border-b pb-6 text-sm leading-6 sm:gap-6">
         <div className="min-w-0">
           <dt className="mb-1 text-xs font-medium text-muted-foreground">From</dt>
           <dd>
@@ -68,13 +68,13 @@ export function InvoicePreview({
         </div>
       </dl>
 
-      <p className="mt-6 text-sm font-medium">{projectName ?? 'No project yet'}</p>
+      <p className="mt-6 font-heading text-base font-semibold">{projectName ?? 'No project yet'}</p>
       <ul className="mt-2 divide-y text-sm">
         {draft.lines.map((line) => (
           <li key={line.id} className="flex items-start justify-between gap-4 py-3">
             <div className="min-w-0">
               <p className="font-medium wrap-anywhere">{line.description || 'New line'}</p>
-              <p className="text-muted-foreground tabular-nums">
+              <p className="text-muted-foreground">
                 {lineTotal(line)
                   ? `${plural(Number(line.hours), 'hour')} at ${formatMoney(Number(line.rate))}`
                   : 'Hours and rate'}
@@ -85,11 +85,11 @@ export function InvoicePreview({
         ))}
       </ul>
 
-      <div className="flex items-end justify-between gap-4 border-t pt-5">
+      <div className="flex items-baseline justify-between gap-4 border-t pt-5">
         <p className="text-sm font-medium">Amount Due</p>
         <p
           aria-live="polite"
-          className="font-heading text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl"
+          className="font-heading text-3xl font-semibold tracking-tight lining-nums tabular-nums sm:text-4xl"
         >
           {formatMoney(draftTotal(draft.lines))}
         </p>

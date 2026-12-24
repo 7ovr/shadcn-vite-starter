@@ -23,6 +23,7 @@ import { PeoplePanel } from '@/features/people/components/people-panel'
 import { matchesSearch } from '@/features/people/lib/search'
 import type { ClientRecord } from '@/features/people/lib/types'
 import { formatMoney, plural } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 const route = getRouteApi('/people')
 
@@ -105,8 +106,13 @@ const columns = column.columns([
     ),
     meta: { width: 'w-24', skeleton: <TextPlaceholder className="ml-auto w-12" /> },
     cell: (info) => (
-      <span className="block text-right font-medium tabular-nums">
-        {info.getValue() ? formatMoney(info.getValue()) : '-'}
+      <span
+        className={cn(
+          'block text-right tabular-nums',
+          info.getValue() > 0 ? 'font-medium' : 'text-muted-foreground',
+        )}
+      >
+        {formatMoney(info.getValue())}
       </span>
     ),
   }),
@@ -115,13 +121,15 @@ const columns = column.columns([
     header: () => <span className="sr-only">Actions</span>,
     meta: { width: 'w-14 max-sm:w-13' },
     cell: ({ row }) => (
-      <a
-        href={`mailto:${row.original.contact.email}`}
-        aria-label={`Email ${row.original.contact.name}`}
-        className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
-      >
-        <MailIcon aria-hidden="true" />
-      </a>
+      <div className="-mr-1.5 flex justify-end">
+        <a
+          href={`mailto:${row.original.contact.email}`}
+          aria-label={`Email ${row.original.contact.name}`}
+          className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+        >
+          <MailIcon aria-hidden="true" />
+        </a>
+      </div>
     ),
   }),
 ])

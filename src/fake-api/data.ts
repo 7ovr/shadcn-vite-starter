@@ -367,7 +367,7 @@ const projects = () => [
   project(
     'felton',
     'Delivery Planner',
-    'Routes for four bikes, planned before the market opens.',
+    'Routes for four delivery bikes, planned every morning before the market opens.',
     [feltonCover, 'Buckets of cut flowers outside a market stall'],
     27,
     [

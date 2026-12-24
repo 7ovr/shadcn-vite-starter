@@ -47,7 +47,9 @@ export function CommandMenu({
           <CommandGroup heading="Pages">
             {NAV_ITEMS.map((item) => (
               <CommandItem key={item.to} onSelect={() => run(() => void navigate({ to: item.to }))}>
-                <item.icon aria-hidden="true" />
+                <span className="grid size-5 place-items-center">
+                  <item.icon aria-hidden="true" />
+                </span>
                 {item.label}
               </CommandItem>
             ))}

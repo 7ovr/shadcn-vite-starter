@@ -91,7 +91,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <span aria-hidden="true" className="ml-1 text-border max-md:hidden">
             /
           </span>
-          <div className="flex min-w-0">
+          <div className="flex min-w-0 md:-ml-1.5">
             <ProjectSwitcher />
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-2">
@@ -223,7 +223,7 @@ function SearchButton({ onOpen }: { onOpen: () => void }) {
     >
       <SearchIcon aria-hidden="true" className="size-4 shrink-0 text-foreground" />
       <span className="max-md:hidden">Search...</span>
-      <span className="ml-auto rounded-sm bg-background max-md:hidden">
+      <span className="-mr-1 ml-auto flex max-md:hidden">
         <Kbd>{IS_MAC ? '⌘K' : 'Ctrl K'}</Kbd>
       </span>
     </button>

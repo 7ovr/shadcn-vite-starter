@@ -19,8 +19,8 @@ export function ProjectGridSkeleton() {
           </div>
           <TextPlaceholder size="xl" className="mt-2 w-36" />
           <div className="mt-1">
-            <TextPlaceholder className="h-6 w-full" />
-            <TextPlaceholder className="h-6 w-2/5 max-sm:hidden" />
+            <TextPlaceholder className="h-6 w-4/5" />
+            <TextPlaceholder className="h-6 w-3/5 max-sm:hidden" />
           </div>
           <div className="mt-4 divide-y border-y">
             {['w-36', 'w-44', 'w-32'].map((width) => (
@@ -58,7 +58,7 @@ export function BoardSkeleton() {
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-12">
         <div className="flex items-center gap-3">
           <Placeholder className="size-10 rounded-lg" />
-          <TextPlaceholder size="xl" className="w-56" />
+          <TextPlaceholder size="xl" className="h-10 w-44" />
         </div>
         <div className="grid flex-1 grid-cols-4 lg:flex">
           {['a', 'b', 'c', 'd'].map((key) => (
@@ -81,7 +81,7 @@ export function BoardSkeleton() {
             key={lane.id}
             className="w-full shrink-0 rounded-xl bg-muted sm:w-80 lg:w-auto lg:min-w-0 lg:flex-1 dark:bg-card"
           >
-            <p className="flex h-12 items-center px-4 font-heading text-sm font-semibold">
+            <p className="flex h-12 items-center px-5.5 font-heading text-sm font-semibold">
               {lane.title}
             </p>
             <div className="flex flex-col gap-2 px-2.5 pt-0.5">

@@ -27,6 +27,7 @@ import {
 import { METHODS } from '@/features/invoices/lib/types'
 import { clientsOptions } from '@/features/people/api/queries'
 import { projectListOptions } from '@/features/projects/api/queries'
+import { cn } from '@/lib/utils'
 
 const METHOD_ITEMS = METHODS.map((method) => ({ value: method, label: method }))
 
@@ -178,16 +179,19 @@ export function NewInvoiceForm() {
 
           <form.Field name="lines" mode="array">
             {(lines) => (
-              <fieldset className="flex min-w-0 flex-col gap-4">
+              <fieldset className="flex min-w-0 flex-col gap-5 sm:gap-3">
                 <legend className="mb-4 font-heading text-base font-semibold">Work</legend>
                 {lines.state.value.map((line, index) => (
                   <div
                     key={line.id}
                     role="group"
                     aria-label={`Line ${index + 1}`}
-                    className="flex flex-wrap items-start gap-3 border-b pb-4 sm:flex-nowrap sm:border-0 sm:pb-0"
+                    className={cn(
+                      'grid items-start gap-5 sm:grid-cols-2',
+                      index > 0 && 'max-sm:border-t max-sm:pt-5',
+                    )}
                   >
-                    <div className="w-full sm:min-w-0 sm:flex-1">
+                    <div className="min-w-0">
                       <form.Field name={`lines[${index}].description`}>
                         {(field) => (
                           <LineField
@@ -201,55 +205,58 @@ export function NewInvoiceForm() {
                         )}
                       </form.Field>
                     </div>
-                    <div className="min-w-0 flex-1 sm:w-20 sm:flex-none">
-                      <form.Field name={`lines[${index}].hours`}>
-                        {(field) => (
-                          <LineField
-                            id={`${line.id}-hours`}
-                            label="Hours"
-                            placeholder="6"
-                            isNumber
-                            isFirst={index === 0}
-                            field={field}
-                            errors={errorsFor(field.state.meta.errors)}
-                          />
-                        )}
-                      </form.Field>
-                    </div>
-                    <div className="min-w-0 flex-1 sm:w-20 sm:flex-none">
-                      <form.Field name={`lines[${index}].rate`}>
-                        {(field) => (
-                          <LineField
-                            id={`${line.id}-rate`}
-                            label="Rate"
-                            placeholder="90"
-                            isNumber
-                            isFirst={index === 0}
-                            field={field}
-                            errors={errorsFor(field.state.meta.errors)}
-                          />
-                        )}
-                      </form.Field>
-                    </div>
-                    <div className={index === 0 ? 'pt-7' : 'max-sm:pt-7'}>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        disabled={lines.state.value.length === 1}
-                        aria-label={`Remove Line ${index + 1}`}
-                        onClick={() => {
-                          const rest = lines.state.value.filter((item) => item !== line)
-                          const next = rest[index] ?? rest.at(-1)
-                          lines.removeValue(index)
-                          // The button is gone, so the focus goes to the line that took its place.
-                          requestAnimationFrame(() =>
-                            document.getElementById(`${next?.id}-description`)?.focus(),
-                          )
-                        }}
-                      >
-                        <Trash2Icon aria-hidden="true" />
-                      </Button>
+                    {/* As wide as the fields above and below, with the bin's icon on their edge. */}
+                    <div className="-mr-2 flex min-w-0 items-start gap-3">
+                      <div className="min-w-0 flex-1">
+                        <form.Field name={`lines[${index}].hours`}>
+                          {(field) => (
+                            <LineField
+                              id={`${line.id}-hours`}
+                              label="Hours"
+                              placeholder="6"
+                              isNumber
+                              isFirst={index === 0}
+                              field={field}
+                              errors={errorsFor(field.state.meta.errors)}
+                            />
+                          )}
+                        </form.Field>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <form.Field name={`lines[${index}].rate`}>
+                          {(field) => (
+                            <LineField
+                              id={`${line.id}-rate`}
+                              label="Rate"
+                              placeholder="90"
+                              isNumber
+                              isFirst={index === 0}
+                              field={field}
+                              errors={errorsFor(field.state.meta.errors)}
+                            />
+                          )}
+                        </form.Field>
+                      </div>
+                      <div className={cn('-ml-2', index === 0 ? 'pt-7' : 'max-sm:pt-7')}>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          disabled={lines.state.value.length === 1}
+                          aria-label={`Remove Line ${index + 1}`}
+                          onClick={() => {
+                            const rest = lines.state.value.filter((item) => item !== line)
+                            const next = rest[index] ?? rest.at(-1)
+                            lines.removeValue(index)
+                            // The button is gone, so the focus goes to the line that took its place.
+                            requestAnimationFrame(() =>
+                              document.getElementById(`${next?.id}-description`)?.focus(),
+                            )
+                          }}
+                        >
+                          <Trash2Icon aria-hidden="true" />
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -257,7 +264,6 @@ export function NewInvoiceForm() {
                   <Button
                     type="button"
                     variant="secondary"
-                    size="sm"
                     onClick={() => lines.pushValue({ ...EMPTY_LINE, id: crypto.randomUUID() })}
                   >
                     <PlusIcon aria-hidden="true" />
@@ -372,7 +378,7 @@ function LineField({
   return (
     <Field data-invalid={isInvalid}>
       {/* On wide screens the first line's labels head the columns for the rest. */}
-      <span className={isFirst ? undefined : 'sm:sr-only'}>
+      <span className={cn('flex h-5', !isFirst && 'sm:sr-only')}>
         <FieldLabel htmlFor={id}>{label}</FieldLabel>
       </span>
       <Input

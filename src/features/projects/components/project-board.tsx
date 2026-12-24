@@ -66,8 +66,9 @@ export function ProjectBoard({ project }: { project: Project }) {
       <header className="flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-12">
         <div className="flex min-w-0 items-center gap-3 lg:max-w-sm">
           <ClientLogo client={project.client} size="xl" />
-          <h1 className="font-heading text-xl font-semibold tracking-tight">
-            {project.client.name} {project.name}
+          <h1 className="font-heading text-3xl leading-10 font-semibold tracking-tight">
+            {/* The logo and the switcher above already name the client. */}
+            <span className="sr-only">{project.client.name}</span> {project.name}
           </h1>
         </div>
         <LaunchPath tasks={project.tasks} liveOn={project.liveOn} />
@@ -154,7 +155,7 @@ function LaunchPath({ tasks, liveOn }: { tasks: Task[]; liveOn: string }) {
             </span>
             <span className="leading-tight">
               <span className="block font-medium">{discipline}</span>
-              <span className="text-muted-foreground tabular-nums">
+              <span className="text-muted-foreground">
                 {signed}/{parts.length}
                 <span className="sr-only"> signed off</span>
               </span>
@@ -175,7 +176,7 @@ function LaunchPath({ tasks, liveOn }: { tasks: Task[]; liveOn: string }) {
         </span>
         <span className="leading-tight">
           <span className="block font-medium">Go Live</span>
-          <span className="font-semibold tabular-nums">{formatDay(liveOn)}</span>
+          <span className="font-medium">{formatDay(liveOn)}</span>
         </span>
       </li>
     </ol>
@@ -206,11 +207,11 @@ function Lane({
       aria-labelledby={titleId}
       className="flex w-full shrink-0 snap-start flex-col overflow-hidden rounded-xl bg-muted transition-colors duration-150 data-target:bg-primary/10 sm:w-80 lg:w-auto lg:min-w-0 lg:flex-1 dark:bg-card"
     >
-      <div className="flex h-12 shrink-0 items-center gap-2 px-4">
+      <div className="flex h-12 shrink-0 items-center gap-2 px-5.5">
         <h2 id={titleId} className="font-heading text-sm font-semibold">
           {title}
         </h2>
-        <span className="mr-auto text-sm tabular-nums">
+        <span className="mr-auto text-sm text-muted-foreground">
           {board.tasks.filter((task) => task.lane === id).length}
         </span>
         <LanePager title={title} />
@@ -265,7 +266,7 @@ function LaneScroll({ lane, children }: { lane: LaneId; children: ReactNode }) {
 
 function LanePager({ title }: { title: string }) {
   return (
-    <div className="-mr-2 flex lg:hidden">
+    <div className="-mr-1.5 flex lg:hidden">
       <span className="in-[[data-lane]:first-child]:invisible">
         <Button
           variant="ghost"
@@ -446,7 +447,7 @@ function TaskFace({
   return (
     <div className="flex flex-col gap-3 p-3">
       <div className="flex flex-col gap-1.5">
-        <div className="flex items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
+        <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <DisciplineIcon discipline={task.discipline} />
           {task.discipline}
           {task.lane === 'done' ? null : (
@@ -497,7 +498,7 @@ function Checklist({ board, task }: { board: Board; task: Task }) {
 function TaskFooter({ task }: { task: Task }) {
   const finished = task.steps.filter((step) => step.isDone).length
   return (
-    <div className="flex items-center gap-4 text-sm text-muted-foreground tabular-nums [&_svg]:size-4">
+    <div className="flex items-center gap-4 text-sm text-muted-foreground [&_svg]:size-4">
       {task.lane === 'done' ? (
         <span className="flex items-center gap-1.5">
           <CircleCheckIcon aria-hidden="true" className="shrink-0 text-success" />
@@ -538,7 +539,7 @@ function ClientDecision({ board, contact, task }: { board: Board; contact: Perso
         <Face person={contact} size="sm" />
         <p className="min-w-0 flex-1 text-sm leading-tight">
           <span className="font-medium">{contact.name.split(' ')[0]}</span>
-          <span className="block text-xs text-muted-foreground tabular-nums">
+          <span className="block text-xs text-muted-foreground">
             Since {formatDay(task.movedOn)}
           </span>
         </p>
@@ -636,7 +637,7 @@ function OrderField({ board, task }: { board: Board; task: Task }) {
   return (
     <div className="flex h-9 items-center gap-1 text-sm">
       <span className="text-muted-foreground">Order</span>
-      <p aria-live="polite" className="mr-2 ml-auto text-muted-foreground tabular-nums">
+      <p aria-live="polite" className="mr-2 ml-auto text-muted-foreground">
         <Strong>{position + 1}</Strong> of {total}
       </p>
       <Button

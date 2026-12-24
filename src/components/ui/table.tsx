@@ -71,7 +71,7 @@ function TableHead({
       data-slot="table-head"
       data-hide-below={hideBelow}
       className={cn(
-        'h-10 px-2 text-left align-middle text-xs font-normal whitespace-nowrap text-muted-foreground data-[hide-below=lg]:max-lg:hidden data-[hide-below=sm]:max-sm:hidden [&:has([role=checkbox])]:pr-0',
+        'h-10 px-2 text-left align-middle text-xs font-medium whitespace-nowrap text-muted-foreground data-[hide-below=lg]:max-lg:hidden data-[hide-below=sm]:max-sm:hidden [&:has([role=checkbox])]:pr-0',
         className,
       )}
       {...props}

@@ -42,17 +42,20 @@ export function SortHeader({
   const sorted = column.getIsSorted()
   const Icon =
     sorted === 'asc' ? ArrowUpIcon : sorted === 'desc' ? ArrowDownIcon : ChevronsUpDownIcon
+  const icon = <Icon aria-hidden="true" className={cn(!sorted && 'opacity-60')} />
   return (
     <span
       className={cn(
         'flex',
-        align === 'end' ? '-mr-2 justify-end' : '-ml-2',
+        align === 'end' ? '-mr-2.25 justify-end' : '-ml-2.25',
         sorted ? 'text-foreground' : 'text-muted-foreground',
       )}
     >
       <Button variant="ghost" size="xs" onClick={() => column.toggleSorting()}>
+        {/* Before the label in a column of figures, so the label ends where they do. */}
+        {align === 'end' ? icon : null}
         {children}
-        <Icon aria-hidden="true" className={cn(!sorted && 'opacity-60')} />
+        {align === 'end' ? null : icon}
       </Button>
     </span>
   )
@@ -132,7 +135,7 @@ export function FacetFilter<T extends string>({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant={isActive ? 'secondary' : 'ghost'} size="sm">
+          <Button variant={isActive ? 'secondary' : 'outline'}>
             <Icon aria-hidden="true" />
             {label}
             {isActive ? (

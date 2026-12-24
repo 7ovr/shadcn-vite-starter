@@ -65,9 +65,11 @@ const columns = column.columns([
       skeleton: <Placeholder className="h-5 w-14 rounded-full" />,
     },
     cell: (info) => (
-      <Badge variant={info.getValue() === 'Editor' ? 'outline' : 'secondary'}>
-        {info.getValue()}
-      </Badge>
+      <span className="flex">
+        <Badge variant={info.getValue() === 'Editor' ? 'outline' : 'secondary'}>
+          {info.getValue()}
+        </Badge>
+      </span>
     ),
   }),
   column.accessor('lastActiveAt', {
@@ -79,7 +81,7 @@ const columns = column.columns([
       const at = info.getValue()
       const day = toDay(new Date(at))
       return (
-        <span className="text-muted-foreground tabular-nums">
+        <span className="text-muted-foreground">
           {day === toDay() ? timeAgo(at) : formatDay(day)}
         </span>
       )
@@ -105,13 +107,15 @@ const columns = column.columns([
     header: () => <span className="sr-only">Actions</span>,
     meta: { width: 'w-14 max-sm:w-13' },
     cell: ({ row }) => (
-      <a
-        href={`mailto:${row.original.email}`}
-        aria-label={`Email ${row.original.name}`}
-        className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
-      >
-        <MailIcon aria-hidden="true" />
-      </a>
+      <div className="-mr-1.5 flex justify-end">
+        <a
+          href={`mailto:${row.original.email}`}
+          aria-label={`Email ${row.original.name}`}
+          className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+        >
+          <MailIcon aria-hidden="true" />
+        </a>
+      </div>
     ),
   }),
 ])

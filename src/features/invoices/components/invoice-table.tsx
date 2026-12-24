@@ -89,7 +89,7 @@ const columns = column.columns([
         <ClientLogo client={row.original.client} size="lg" />
         <div className="min-w-0">
           <p className="truncate font-medium">{row.original.client.name}</p>
-          <p className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
+          <p className="flex items-center gap-1 text-xs text-muted-foreground">
             <span className="sm:hidden">
               <InvoiceStatusIcon status={row.original.status} />
             </span>
@@ -120,9 +120,7 @@ const columns = column.columns([
     sortDescFirst: false,
     header: ({ column: self }) => <SortHeader column={self}>Due</SortHeader>,
     meta: { width: 'w-32', hideBelow: 'sm', skeleton: <TextPlaceholder className="w-20" /> },
-    cell: (info) => (
-      <span className="text-muted-foreground tabular-nums">{formatFullDay(info.getValue())}</span>
-    ),
+    cell: (info) => <span className="text-muted-foreground">{formatFullDay(info.getValue())}</span>,
   }),
   column.accessor('status', {
     enableSorting: false,
@@ -132,7 +130,11 @@ const columns = column.columns([
       hideBelow: 'sm',
       skeleton: <Placeholder className="h-5 w-18 rounded-full" />,
     },
-    cell: (info) => <InvoiceStatusBadge status={info.getValue()} />,
+    cell: (info) => (
+      <span className="flex">
+        <InvoiceStatusBadge status={info.getValue()} />
+      </span>
+    ),
   }),
   column.accessor('amount', {
     sortDescFirst: true,
@@ -152,7 +154,11 @@ const columns = column.columns([
     id: 'actions',
     header: () => <span className="sr-only">Actions</span>,
     meta: { width: 'w-14 max-sm:w-13' },
-    cell: ({ row }) => <RowActions invoice={row.original} />,
+    cell: ({ row }) => (
+      <div className="-mr-1.5 flex justify-end">
+        <RowActions invoice={row.original} />
+      </div>
+    ),
   }),
 ])
 
@@ -215,14 +221,10 @@ export function InvoiceTable() {
           {selected.length > 0 ? (
             <>
               <p role="status" className="mr-1 text-sm text-muted-foreground">
-                <span className="font-semibold text-foreground tabular-nums">
-                  {selected.length}
-                </span>{' '}
-                Selected
+                <span className="font-medium text-foreground">{selected.length}</span> Selected
               </p>
               <Button
                 variant="secondary"
-                size="sm"
                 disabled={openIds.length === 0}
                 onClick={() => {
                   payInvoices({ ids: openIds, isPaid: true })
@@ -232,8 +234,8 @@ export function InvoiceTable() {
                 <CheckIcon aria-hidden="true" />
                 Mark As Paid
               </Button>
-              <div className="ml-auto">
-                <Button variant="ghost" size="sm" onClick={() => setSelection({})}>
+              <div className="-mr-2.5 ml-auto">
+                <Button variant="ghost" onClick={() => setSelection({})}>
                   Clear
                 </Button>
               </div>
@@ -261,12 +263,13 @@ export function InvoiceTable() {
                 selected={search.method ?? []}
                 onChange={(method) => ask({ method: method.length ? method : undefined })}
               />
-              {isFiltered ? (
-                <Button variant="ghost" size="sm" onClick={reset}>
+              {/* Keeps its place while hidden, so the filters never wrap when it appears. */}
+              <div className={cn(!isFiltered && 'invisible')}>
+                <Button variant="destructive" onClick={reset}>
                   <XIcon aria-hidden="true" />
                   Reset
                 </Button>
-              ) : null}
+              </div>
             </>
           )}
         </div>
@@ -388,16 +391,11 @@ function InvoiceFooter({
             </div>
           ) : null}
           <p className="text-muted-foreground">
-            <span className="font-semibold text-foreground tabular-nums">
-              {formatMoney(data.outstanding)}
-            </span>{' '}
+            <span className="font-medium text-foreground">{formatMoney(data.outstanding)}</span>{' '}
             outstanding
             {data.overdue > 0 ? (
               <>
-                ,{' '}
-                <span className="font-semibold text-destructive tabular-nums">
-                  {formatMoney(data.overdue)}
-                </span>{' '}
+                , <span className="font-medium text-destructive">{formatMoney(data.overdue)}</span>{' '}
                 overdue
               </>
             ) : null}
@@ -412,8 +410,8 @@ function InvoiceFooter({
         </>
       ) : null}
       {total > 0 && first <= total ? (
-        <nav aria-label="Invoice Pages" className="ml-auto flex items-center gap-1">
-          <p aria-live="polite" className="mr-2 text-muted-foreground tabular-nums">
+        <nav aria-label="Invoice Pages" className="-mr-1.5 ml-auto flex items-center gap-1">
+          <p aria-live="polite" className="mr-2 text-muted-foreground">
             <span className="font-medium text-foreground">
               {first}-{last}
             </span>{' '}
