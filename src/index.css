@@ -140,15 +140,23 @@
   --info-foreground: oklch(0.205 0 0);
 }
 
+/* Room for the home indicator under a bar at the bottom of the screen. */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
     @apply bg-background text-foreground;
+    /* Keeps the page clear of the notch when a phone is on its side. */
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
   html {
-    @apply font-sans;
+    /* The phone navigation covers the bottom edge, so focused fields stop above it. */
+    @apply font-sans max-sm:scroll-pb-20;
     scrollbar-gutter: stable;
   }
   button:not(:disabled),

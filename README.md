@@ -140,7 +140,7 @@ src/
 │   ├── people.tsx              Clients and team
 │   └── revenue.tsx             Revenue
 ├── components/
-│   ├── app-shell.tsx           The top bar: project switcher, search, account and navigation
+│   ├── app-shell.tsx           The shell: project switcher, search, account and navigation
 │   ├── command-menu.tsx        The Ctrl+K command menu, loaded on first use
 │   ├── data-table.tsx          Draws a TanStack table, or its skeleton
 │   └── ui/                     shadcn/ui components and their variants
@@ -161,7 +161,7 @@ The app is a single-page application: the server sends one HTML file and the bro
 
 **Start-up.** `src/index.tsx` renders the app with the shared Query client and router from `src/integrations/`.
 
-**Layout.** Every page renders inside the app shell in `src/components/app-shell.tsx`: a project switcher, search, the account menu and the pages. The top bar and the command menu both read their entries from `src/lib/navigation.ts`.
+**Layout.** Every page renders inside the app shell in `src/components/app-shell.tsx`: a project switcher, search, the account menu and the pages. The pages sit under the header, and in a bar at the bottom of the screen on phones. That navigation and the command menu both read their entries from `src/lib/navigation.ts`.
 
 **Pages.** The router builds its pages from the files in `src/routes/`. Each page is its own bundle, loaded when you first visit or hover a link to it. To add a page, create a file in `src/routes/` and add it to `NAV_ITEMS` in `src/lib/navigation.ts` with a label and an icon.
 

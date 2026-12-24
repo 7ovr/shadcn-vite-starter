@@ -78,7 +78,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       >
         Skip To Content
       </a>
-      <header className="border-b">
+      <header className="max-sm:border-b">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-8">
           <Link
             to="/"
@@ -99,8 +99,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <UserMenu />
           </div>
         </div>
-        <MainNav />
       </header>
+      <MainNav />
       <main
         id="main"
         tabIndex={-1}
@@ -115,14 +115,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   )
 }
 
+// Under the header on wide screens, and at the bottom of the screen within reach of a thumb on phones.
 function MainNav() {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   // A project's board belongs to Projects, though it does not start with "/".
   const section = pathname.startsWith('/projects') ? '/' : `/${pathname.split('/')[1]}`
 
   return (
-    <nav aria-label="Main" className="mx-auto max-w-6xl px-4 pb-3 sm:px-8">
-      <ul className="flex gap-1 sm:-ml-3">
+    <nav
+      aria-label="Main"
+      className="max-sm:sticky max-sm:bottom-0 max-sm:z-40 max-sm:order-last max-sm:border-t max-sm:bg-background max-sm:pb-safe sm:border-b"
+    >
+      <ul className="mx-auto flex max-w-6xl gap-1 px-2 py-1.5 sm:px-5 sm:pt-0 sm:pb-3">
         {NAV_ITEMS.map((item) => (
           <li key={item.to} className="max-sm:flex-1">
             <Link
