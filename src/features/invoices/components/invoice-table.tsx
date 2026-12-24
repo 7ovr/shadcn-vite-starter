@@ -263,8 +263,8 @@ export function InvoiceTable() {
                 selected={search.method ?? []}
                 onChange={(method) => ask({ method: method.length ? method : undefined })}
               />
-              {/* Keeps its place while hidden, so the filters never wrap when it appears. */}
-              <div className={cn(!isFiltered && 'invisible')}>
+              {/* Wide screens keep its place, small phones have no room to spare. */}
+              <div className={cn(!isFiltered && 'max-sm:hidden sm:invisible')}>
                 <Button variant="destructive" onClick={reset}>
                   <XIcon aria-hidden="true" />
                   Reset
