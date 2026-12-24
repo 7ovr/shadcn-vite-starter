@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
@@ -74,5 +74,29 @@ describe('InvoiceTable', () => {
 
     expect(await screen.findByText('2 Invoices Marked As Paid')).toBeInTheDocument()
     await waitFor(async () => expect(await rowOf('040')).toHaveTextContent('Paid'))
+  })
+
+  it('follows the address in the search field, after typing too', async () => {
+    const user = userEvent.setup()
+    const { router } = await renderRoute('/invoices?search=42')
+    await rowOf('042')
+    const field = screen.getByRole('searchbox')
+    expect(field).toHaveValue('42')
+
+    await user.clear(field)
+    await user.type(field, 'tarset')
+    await waitFor(() => expect(router.state.location.search).toEqual({ search: 'tarset' }))
+    await act(() => router.navigate({ to: '/invoices', search: { search: 'hepple' } }))
+
+    await waitFor(() => expect(field).toHaveValue('hepple'))
+  })
+
+  it('says when a page is past the last match', async () => {
+    await renderRoute('/invoices?search=burslem&page=9')
+
+    expect(await screen.findByRole('link', { name: 'Back To First Page' })).toHaveAttribute(
+      'href',
+      '/invoices?search=burslem',
+    )
   })
 })

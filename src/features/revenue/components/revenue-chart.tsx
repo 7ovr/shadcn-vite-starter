@@ -66,14 +66,14 @@ function PaidBar({ x, y, width, height, payload }: BarShapeProps) {
         fillOpacity={isBest ? 1 : 0.4}
       />
       {/* At the foot of the bar, where the billed line cannot cross it. */}
-      {height > 32 ? (
+      {height > 32 && width > 44 ? (
         <text
           x={x + width / 2}
           y={y + height - 12}
           textAnchor="middle"
           fontSize={12}
           className={cn(
-            'font-medium tabular-nums max-sm:hidden',
+            'font-medium tabular-nums',
             isBest ? 'fill-primary-foreground' : 'fill-foreground',
           )}
         >

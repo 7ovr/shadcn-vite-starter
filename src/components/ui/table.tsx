@@ -4,14 +4,20 @@ import * as React from 'react'
 function Table({
   className,
   layout = 'auto',
+  inset = false,
   ...props
-}: React.ComponentProps<'table'> & { layout?: 'auto' | 'fixed' }) {
+}: React.ComponentProps<'table'> & { layout?: 'auto' | 'fixed'; inset?: boolean }) {
   return (
     <div data-slot="table-container" className="relative w-full overflow-x-auto">
       <table
         data-slot="table"
         data-layout={layout}
-        className={cn('w-full caption-bottom text-sm data-[layout=fixed]:table-fixed', className)}
+        className={cn(
+          'w-full caption-bottom text-sm data-[layout=fixed]:table-fixed',
+          inset &&
+            'max-sm:[&_[data-hide-below=sm]:first-child+*]:pl-4 [&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-4',
+          className,
+        )}
         {...props}
       />
     </div>

@@ -24,7 +24,7 @@ export const Route = createFileRoute('/projects/$projectId')({
   },
   head: ({ loaderData }) =>
     pageMeta({
-      title: loaderData?.title ?? 'Project',
+      title: loaderData?.title ?? 'Project Not Found',
       description: 'What is being built, what waits for the client and what they have signed off.',
     }),
   pendingComponent: BoardSkeleton,

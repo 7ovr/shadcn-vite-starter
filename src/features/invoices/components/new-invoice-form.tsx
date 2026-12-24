@@ -232,7 +232,15 @@ export function NewInvoiceForm() {
                         size="icon"
                         disabled={lines.state.value.length === 1}
                         aria-label={`Remove Line ${index + 1}`}
-                        onClick={() => lines.removeValue(index)}
+                        onClick={() => {
+                          const rest = lines.state.value.filter((item) => item !== line)
+                          const next = rest[index] ?? rest.at(-1)
+                          lines.removeValue(index)
+                          // The button is gone, so the focus goes to the line that took its place.
+                          requestAnimationFrame(() =>
+                            document.getElementById(`${next?.id}-description`)?.focus(),
+                          )
+                        }}
                       >
                         <Trash2Icon aria-hidden="true" />
                       </Button>

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, getRouteApi } from '@tanstack/react-router'
 import {
   createColumnHelper,
   createSortedRowModel,
@@ -9,15 +9,22 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
+import { MailIcon } from 'lucide-react'
 
 import { ClientLogo } from '@/components/client-logo'
 import { DataTable } from '@/components/data-table'
 import { Face } from '@/components/face'
 import { LoadError } from '@/components/load-error'
+import { Strong } from '@/components/strong'
 import { SortHeader } from '@/components/table-tools'
+import { buttonVariants } from '@/components/ui/button'
 import { clientsOptions } from '@/features/people/api/queries'
+import { PeoplePanel } from '@/features/people/components/people-panel'
+import { matchesSearch } from '@/features/people/lib/search'
 import type { ClientRecord } from '@/features/people/lib/types'
-import { formatMoney } from '@/lib/format'
+import { formatMoney, plural } from '@/lib/format'
+
+const route = getRouteApi('/people')
 
 // The whole list is in the cache, so the browser sorts it without asking the API again.
 const features = tableFeatures({
@@ -98,12 +105,33 @@ const columns = column.columns([
       </span>
     ),
   }),
+  column.display({
+    id: 'actions',
+    header: () => <span className="sr-only">Actions</span>,
+    meta: { width: 'w-14' },
+    cell: ({ row }) => (
+      <a
+        href={`mailto:${row.original.contact.email}`}
+        aria-label={`Email ${row.original.contact.name}`}
+        className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+      >
+        <MailIcon aria-hidden="true" />
+      </a>
+    ),
+  }),
 ])
 
 const NO_CLIENTS: ClientRecord[] = []
 
 export function ClientsTable() {
-  const query = useQuery(clientsOptions())
+  const { search } = route.useSearch()
+  const query = useQuery({
+    ...clientsOptions(),
+    select: (clients) =>
+      clients.filter(({ name, contact }) =>
+        matchesSearch(search, name, contact.name, contact.role, contact.email),
+      ),
+  })
   const table = useTable({
     features,
     columns,
@@ -113,24 +141,38 @@ export function ClientsTable() {
     enableSortingRemoval: false,
   })
 
-  if (query.isError) return <LoadError what="The clients" query={query} />
+  if (query.isError && !query.data) return <LoadError what="The clients" query={query} />
+  const owing = query.data?.filter((client) => client.outstanding > 0) ?? []
+  const owed = owing.reduce((sum, client) => sum + client.outstanding, 0)
   return (
-    <DataTable
-      label="Clients"
-      layout={columns.map((definition) => definition.meta ?? {})}
-      isLoading={!query.data}
-      skeletonRows={6}
-      headers={table.getHeaderGroups()[0]!.headers.map((header) => ({
-        id: header.id,
-        sorted: header.column.getCanSort() ? header.column.getIsSorted() : undefined,
-        content: <table.FlexRender header={header} />,
-      }))}
-      rows={table.getRowModel().rows.map((row) => ({
-        id: row.id,
-        cells: row
-          .getAllCells()
-          .map((cell) => ({ id: cell.id, content: <table.FlexRender cell={cell} /> })),
-      }))}
-    />
+    <PeoplePanel
+      what="Clients"
+      isEmpty={query.data?.length === 0}
+      footer={
+        query.data ? (
+          <>
+            <Strong>{formatMoney(owed)}</Strong> owed by {plural(owing.length, 'client')}
+          </>
+        ) : null
+      }
+    >
+      <DataTable
+        label="Clients"
+        layout={columns.map((definition) => definition.meta ?? {})}
+        isLoading={!query.data}
+        skeletonRows={6}
+        headers={table.getHeaderGroups()[0]!.headers.map((header) => ({
+          id: header.id,
+          sorted: header.column.getCanSort() ? header.column.getIsSorted() : undefined,
+          content: <table.FlexRender header={header} />,
+        }))}
+        rows={table.getRowModel().rows.map((row) => ({
+          id: row.id,
+          cells: row
+            .getAllCells()
+            .map((cell) => ({ id: cell.id, content: <table.FlexRender cell={cell} /> })),
+        }))}
+      />
+    </PeoplePanel>
   )
 }

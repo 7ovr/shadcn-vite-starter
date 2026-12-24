@@ -47,7 +47,7 @@ export function InvoicePreview({
           <dt className="mb-1 text-xs font-medium text-muted-foreground">From</dt>
           <dd>
             <p className="font-medium">Wylam</p>
-            <p className="truncate text-muted-foreground">grace@wylam.example</p>
+            <p className="wrap-anywhere text-muted-foreground">grace@wylam.example</p>
           </dd>
         </div>
         <div className="min-w-0">
@@ -59,7 +59,7 @@ export function InvoicePreview({
                   <ClientLogo client={client} size="xs" />
                   <span className="truncate">{client.name}</span>
                 </p>
-                <p className="truncate text-muted-foreground">{client.contact.email}</p>
+                <p className="wrap-anywhere text-muted-foreground">{client.contact.email}</p>
               </>
             ) : (
               <p className="text-muted-foreground">No client yet</p>

@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Kbd } from '@/components/ui/kbd'
 import { Skeleton } from '@/components/ui/skeleton'
+import { toast } from '@/components/ui/toast'
 import { meOptions } from '@/features/people/api/queries'
 import { projectListOptions } from '@/features/projects/api/queries'
 import { useLazyDialog } from '@/hooks/use-lazy-dialog'
@@ -37,7 +38,7 @@ const loadCommandMenu = () => import('@/components/command-menu')
 const CommandMenu = React.lazy(() =>
   loadCommandMenu().then((module) => ({ default: module.CommandMenu })),
 )
-// A failed preload is harmless: opening the menu loads it again and handles the error there.
+// A failed preload is harmless: opening the menu reports it.
 const preloadCommandMenu = () => void loadCommandMenu().catch(() => {})
 
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.userAgent)
@@ -45,6 +46,16 @@ const IS_MAC = /Mac|iPhone|iPad/.test(navigator.userAgent)
 export function AppShell({ children }: { children: React.ReactNode }) {
   const command = useLazyDialog()
   const setCommandOpen = command.setOpen
+  const onCommandError = () => {
+    command.reset()
+    toast.add({
+      type: 'error',
+      title: 'Search Could Not Load',
+      description: 'Check your connection and reload the page.',
+      // Browsers remember a failed module, so only a reload downloads it again.
+      actionProps: { children: 'Reload', onClick: () => window.location.reload() },
+    })
+  }
 
   React.useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -97,7 +108,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       >
         {children}
       </main>
-      <LazyMount used={command.used} onError={command.reset}>
+      <LazyMount used={command.used} onError={onCommandError}>
         <CommandMenu open={command.open} onOpenChange={command.setOpen} />
       </LazyMount>
     </div>

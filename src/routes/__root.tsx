@@ -1,13 +1,11 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-import { HeadContent, Link, Outlet, createRootRouteWithContext } from '@tanstack/react-router'
+import { HeadContent, Outlet, createRootRouteWithContext } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
-import { SearchXIcon } from 'lucide-react'
 
 import { AppShell } from '@/components/app-shell'
+import { NotFound } from '@/components/not-found'
 import { RouteError } from '@/components/route-error'
-import { PageState } from '@/components/state-view'
-import { buttonVariants } from '@/components/ui/button'
 import { Toaster } from '@/components/ui/toast'
 import { pageMeta } from '@/lib/meta'
 
@@ -41,21 +39,6 @@ function RootLayout() {
         <ReactQueryDevtools buttonPosition="bottom-right" />
       </div>
     </>
-  )
-}
-
-function NotFound() {
-  return (
-    <PageState
-      icon={SearchXIcon}
-      title="Page Not Found"
-      description="The page you are looking for does not exist or has moved."
-      action={
-        <Link to="/" className={buttonVariants()}>
-          Back To Projects
-        </Link>
-      }
-    />
   )
 }
 

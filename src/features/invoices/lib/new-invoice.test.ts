@@ -43,6 +43,12 @@ describe('newInvoiceSchema', () => {
   })
 })
 
+it('says when an amount is too large', () => {
+  expect(messages({ ...DRAFT, lines: [{ ...DRAFT.lines[0]!, hours: '20000' }] })).toEqual([
+    'Up to 10,000.',
+  ])
+})
+
 it('adds up the lines, counting unfinished ones as nothing', () => {
   expect(draftTotal([...DRAFT.lines, { ...EMPTY_LINE, hours: 'x' }])).toBe(740)
 })

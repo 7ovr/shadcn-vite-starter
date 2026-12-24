@@ -59,7 +59,7 @@ const column = createColumnHelper<typeof features, Invoice>()
 const columns = column.columns([
   column.display({
     id: 'select',
-    meta: { width: 'w-10', hideBelow: 'sm' },
+    meta: { width: 'w-12', hideBelow: 'sm' },
     header: ({ table }) => (
       <Checkbox
         checked={table.getIsAllRowsSelected()}
@@ -139,7 +139,7 @@ const columns = column.columns([
   column.display({
     id: 'actions',
     header: () => <span className="sr-only">Actions</span>,
-    meta: { width: 'w-12 max-sm:w-10' },
+    meta: { width: 'w-14 max-sm:w-12' },
     cell: ({ row }) => <RowActions invoice={row.original} />,
   }),
 ])
@@ -186,6 +186,8 @@ export function InvoiceTable() {
   const selected = table.getSelectedRowModel().rows.map((row) => row.original)
   const openIds = selected.filter((invoice) => invoice.status !== 'Paid').map(({ id }) => id)
   const isFiltered = Boolean(search.search || search.status?.length || search.method?.length)
+  // Nothing matches, as opposed to a page past the last match.
+  const isNoMatch = isFiltered && query.data?.total === 0
   const reset = () => ask({ search: undefined, status: undefined, method: undefined })
 
   return (
@@ -230,7 +232,7 @@ export function InvoiceTable() {
                 <SearchField
                   label="Search Invoices By Client, Project Or Number"
                   value={search.search ?? ''}
-                  onChange={(value) => ask({ search: value.trim() || undefined })}
+                  onChange={(value) => ask({ search: value || undefined })}
                 />
               </div>
               <FacetFilter
@@ -259,22 +261,27 @@ export function InvoiceTable() {
 
         {/* As tall as a full page, so searching and paging never move the footer. */}
         <div className="flex min-h-116.5 flex-col border-t">
-          {query.isError ? (
+          {query.isError && !query.data ? (
             <LoadError what="The invoices" query={query} />
           ) : query.data?.invoices.length === 0 ? (
             <SectionState
               icon={SearchXIcon}
               title="No Invoices Found"
               description={
-                isFiltered
+                isNoMatch
                   ? 'Nothing matches this search and these filters. Try a client, a project or an invoice number.'
                   : 'This page is past the last invoice.'
               }
               action={
-                isFiltered ? (
+                isNoMatch ? (
                   <Button onClick={reset}>Clear Filters</Button>
                 ) : (
-                  <Link to="/invoices" className={buttonVariants()}>
+                  <Link
+                    from="/invoices/"
+                    to="/invoices"
+                    search={(previous) => ({ ...previous, page: undefined })}
+                    className={buttonVariants()}
+                  >
                     Back To First Page
                   </Link>
                 )

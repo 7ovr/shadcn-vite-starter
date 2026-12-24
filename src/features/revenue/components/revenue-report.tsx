@@ -1,8 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { getRouteApi } from '@tanstack/react-router'
-import { CatchBoundary } from '@tanstack/react-router'
+import { CatchBoundary, getRouteApi } from '@tanstack/react-router'
 import { ChartColumnIcon } from 'lucide-react'
-import { Suspense, lazy } from 'react'
+import { lazy, Suspense } from 'react'
 
 import { LoadError } from '@/components/load-error'
 import { PageHeader } from '@/components/page-header'
@@ -37,16 +36,18 @@ const RANGES = [
 const ALL_CLIENTS = 'all'
 
 export function RevenueReport() {
-  const { client: clientId, months: monthCount = 12 } = route.useSearch()
+  const { client: askedFor, months: monthCount = 12 } = route.useSearch()
   const navigate = route.useNavigate()
   // One cached response, read twice: neither picker sends a request.
-  const query = useQuery({
-    ...revenueOptions(),
-    select: (revenue) => summarize(revenue, { monthCount, clientId }),
-  })
   const { data: clients = [] } = useQuery({
     ...revenueOptions(),
     select: (revenue) => revenue.clients,
+  })
+  // A client the address made up counts as none.
+  const clientId = clients.find((client) => client.id === askedFor)?.id
+  const query = useQuery({
+    ...revenueOptions(),
+    select: (revenue) => summarize(revenue, { monthCount, clientId }),
   })
   const clientItems = [
     { value: ALL_CLIENTS, label: 'All Clients' },
@@ -105,7 +106,7 @@ export function RevenueReport() {
         </div>
       </PageHeader>
 
-      {query.isError ? (
+      {query.isError && !query.data ? (
         <LoadError what="The revenue" query={query} />
       ) : (
         <>
@@ -165,13 +166,14 @@ export function RevenueReport() {
   )
 }
 
-function ChartError({ reset }: { reset: () => void }) {
+// Browsers remember a failed module, so only a reload downloads it again.
+function ChartError() {
   return (
     <SectionState
       icon={ChartColumnIcon}
       title="The Chart Could Not Load"
-      description="Check your connection and try again."
-      action={<Button onClick={reset}>Try Again</Button>}
+      description="Check your connection and reload the page."
+      action={<Button onClick={() => window.location.reload()}>Reload</Button>}
     />
   )
 }

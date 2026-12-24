@@ -46,7 +46,7 @@ function Toaster() {
       <ToastPrimitive.Portal>
         <ToastPrimitive.Viewport
           data-slot="toaster"
-          className="fixed right-4 bottom-4 z-50 w-[calc(100vw-2rem)] outline-none sm:right-6 sm:bottom-6 sm:w-88"
+          className="fixed right-4 bottom-4 z-60 w-[calc(100vw-2rem)] outline-none sm:right-6 sm:bottom-6 sm:w-88"
         >
           <ToastList />
         </ToastPrimitive.Viewport>

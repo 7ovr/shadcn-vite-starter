@@ -79,3 +79,17 @@ describe('fake API', () => {
     )
   })
 })
+
+const paid = async () => {
+  const { data } = await http.get('/activity')
+  return data.events.some(
+    (event: { type: string; invoice?: string }) => event.type === 'paid' && event.invoice === '042',
+  )
+}
+
+it('adds a payment to the activity, and takes it out on undo', async () => {
+  await http.patch('/invoices', { ids: ['invoice-42'], isPaid: true })
+  expect(await paid()).toBe(true)
+  await http.patch('/invoices', { ids: ['invoice-42'], isPaid: false })
+  expect(await paid()).toBe(false)
+})

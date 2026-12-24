@@ -709,7 +709,29 @@ const ACCESS: Record<keyof typeof TEAM, [Member['access'], activeMinutesAgo: num
   nadia: ['Editor', 6 * DAY + 4 * HOUR],
 }
 
+// A task last moved when the activity says so, so the board and the feed never disagree.
+function datedBy(history: ActivityEvent[]) {
+  const movedOn = new Map(
+    history
+      .toReversed()
+      .flatMap((event) =>
+        event.type === 'approved' || event.type === 'moved'
+          ? [[`${event.client.id} ${event.task}`, toDay(new Date(event.at))] as const]
+          : [],
+      ),
+  )
+  return (item: ProjectRecord): ProjectRecord => ({
+    ...item,
+    tasks: item.tasks.map((task) =>
+      Object.assign(task, {
+        movedOn: movedOn.get(`${item.clientId} ${task.title}`) ?? task.movedOn,
+      }),
+    ),
+  })
+}
+
 export function createDatabase() {
+  const history = events()
   return {
     me: TEAM.grace,
     clients: Object.values(CLIENTS),
@@ -721,8 +743,8 @@ export function createDatabase() {
         lastActiveAt: minutesAgo(ago),
       })
     }),
-    projects: projects(),
+    projects: projects().map(datedBy(history)),
     invoices: invoices(),
-    events: events(),
+    events: history,
   }
 }

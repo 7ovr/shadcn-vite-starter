@@ -34,7 +34,7 @@ export function DataTable({
   skeletonRows: number
 }) {
   return (
-    <Table layout="fixed" aria-label={label} aria-busy={isBusy}>
+    <Table layout="fixed" inset aria-label={label} aria-busy={isBusy}>
       <TableColGroup columns={layout} />
       <TableHeader>
         <TableRow>

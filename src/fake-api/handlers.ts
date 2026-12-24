@@ -60,7 +60,7 @@ function record(
   ...event: Parameters<typeof activityEvent> extends [string, string, ...infer R] ? R : never
 ) {
   db.events.unshift(
-    activityEvent(`event-${db.events.length + 1}`, new Date().toISOString(), ...event),
+    activityEvent(`event-${crypto.randomUUID()}`, new Date().toISOString(), ...event),
   )
 }
 
@@ -211,6 +211,11 @@ function createInvoice(input: NewInvoice): Invoice {
 }
 
 function payInvoices({ ids, isPaid }: { ids: string[]; isPaid: boolean }): Invoice[] {
+  for (const { id, clientId, number, amount, paidOn } of db.invoices) {
+    if (!ids.includes(id) || Boolean(paidOn) === isPaid) continue
+    if (isPaid) record('client', clientId, { type: 'paid', invoice: number, amount })
+    else db.events = db.events.filter((event) => event.type !== 'paid' || event.invoice !== number)
+  }
   db.invoices = db.invoices.map((row) =>
     ids.includes(row.id) ? { ...row, paidOn: isPaid ? toDay() : null } : row,
   )

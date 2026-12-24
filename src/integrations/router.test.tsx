@@ -40,4 +40,13 @@ describe('router', () => {
 
     expect(await screen.findByRole('heading', { name: 'Project Not Found' })).toBeInTheDocument()
   })
+
+  it.each([
+    ['/does-not-exist', 'Page Not Found - Malham'],
+    ['/projects/nothing-here', 'Project Not Found - Malham'],
+  ])('titles %s "%s"', async (path, title) => {
+    await renderRoute(path)
+
+    await waitFor(() => expect(document.title).toBe(title))
+  })
 })

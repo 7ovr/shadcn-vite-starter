@@ -9,7 +9,8 @@ const fullDay = new Intl.DateTimeFormat('en-US', {
 const usd = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
-  maximumFractionDigits: 0,
+  // $90, but $92.50.
+  trailingZeroDisplay: 'stripIfInteger',
 })
 const compactUsd = new Intl.NumberFormat('en-US', {
   style: 'currency',
@@ -23,4 +24,5 @@ export const formatFullDay = (date: string) => fullDay.format(new Date(date))
 export const formatMoney = (amount: number) => usd.format(amount)
 export const formatCompactMoney = (amount: number) => compactUsd.format(amount)
 
-export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
+export const plural = (count: number, word: string, many = `${word}s`) =>
+  `${count} ${count === 1 ? word : many}`

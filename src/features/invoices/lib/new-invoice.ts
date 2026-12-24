@@ -10,7 +10,10 @@ export const TERMS = [
 
 // Hours and rates stay text while they are typed, so "2." is not rewritten under the cursor.
 const amount = (message: string) =>
-  z.string().refine((value) => Number(value) > 0 && Number(value) <= 10_000, message)
+  z
+    .string()
+    .refine((value) => Number(value) > 0, message)
+    .refine((value) => !(Number(value) > 10_000), 'Up to 10,000.')
 
 export const newInvoiceSchema = z.object({
   clientId: z.string().min(1, 'Choose a client.'),

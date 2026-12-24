@@ -58,13 +58,13 @@ export const Route = createFileRoute('/invoices/')({
 const query = useQuery(invoiceListOptions(search))
 ```
 
-A component that reads the query with `useQuery` owns all three states: `Skeleton` rows while `data` is undefined, a `LoadError` with Try Again when `isError`, and the rows otherwise. `placeholderData: keepPreviousData` keeps the current page on screen while the next one loads, so paging never flashes a skeleton. A component that only needs part of the result passes `select`, as Revenue does: both of its pickers read one cached response and send no request.
+A component that reads the query with `useQuery` owns all three states: `Skeleton` rows while `data` is undefined, a `LoadError` with Try Again when `isError` and there is no `data`, and the rows otherwise. Always ask for `data` too: a failed refetch sets `isError` while the last good rows are still there. `placeholderData: keepPreviousData` keeps the current page on screen while the next one loads, so paging never flashes a skeleton. A component that only needs part of the result passes `select`, as Revenue does: both of its pickers read one cached response and send no request.
 
 **Block only when the route cannot render without the data**: a detail page that must 404 on a missing record, or a permission check. Await `ensureQueryData` so the router waits, turn a 404 into `notFound()`, and let the route's `pendingComponent` cover the wait. `src/routes/projects/$projectId.tsx` does all three.
 
 **Long lists page with a cursor.** Activity uses `infiniteQueryOptions` and `prefetchInfiniteQuery`; the button at the end asks for the next page.
 
-**Writes.** A change the person makes by hand shows at once: `useTaskChange` in `src/features/projects/api/queries.ts` cancels the running fetch, writes the new board to the cache, and on an error puts the old one back with a toast that says why. A change that needs the server's answer first, such as sending an invoice, waits for it. Both invalidate every scope that counts the same records.
+**Writes.** A change the person makes by hand shows at once: `useTaskChange` in `src/features/projects/api/queries.ts` cancels the running fetch, writes the new board to the cache, sends changes to one project in order through the mutation `scope`, and on an error puts the old one back with a toast that says why. A change that needs the server's answer first, such as sending an invoice, waits for it. Both invalidate every scope that counts the same records.
 
 Rules that follow from this:
 
@@ -110,7 +110,7 @@ Also:
 - **State views use the shadcn `Empty` component**: not found, errors, empty lists and any other "nothing to show" state. Both go through `src/components/state-view.tsx`: `PageState` for a whole page, which renders the page's `<h1>`, and `SectionState` for a state inside a section, such as a failed table or a search with no results. Every state view offers one way out as a primary `Button` (or a router `Link` styled with `buttonVariants()`), such as Try Again, Back To Projects or Clear Filters. Loading states use `Skeleton`.
 - Icon-only buttons need an `aria-label`. Sortable table headers set `aria-sort`.
 - Render the TanStack devtools without an environment check: both render nothing outside development. The root route hides them on phones, because their buttons would cover the page.
-- Keep the first download small. Anything heavy that is not needed on every page loads on first use with `React.lazy`, as `CommandMenu` (cmdk) does in `app-shell.tsx` and Recharts does on Revenue. Pair `useLazyDialog` with `LazyMount`: the dialog stays mounted after first use so closing can animate, and a chunk that fails to load drops the dialog instead of the whole shell. Schemas in route config, such as `validateSearch`, use `zod/mini`, because route config ships with every page.
+- Keep the first download small. Anything heavy that is not needed on every page loads on first use with `React.lazy`, as `CommandMenu` (cmdk) does in `app-shell.tsx` and Recharts does on Revenue. Pair `useLazyDialog` with `LazyMount`: the dialog stays mounted after first use so closing can animate, and a chunk that fails to load drops the dialog instead of the whole shell. Offer a reload when a chunk fails, never a retry: browsers remember a failed module, so importing it again fails without a request. Schemas in route config, such as `validateSearch`, use `zod/mini`, because route config ships with every page.
 - Add shadcn components with `pnpm exec shadcn add <name>`.
 
 ### 7Ovr blocks

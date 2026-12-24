@@ -54,10 +54,14 @@ export function useBoard(
   const cardElement = (id?: string) =>
     root.current?.querySelector<HTMLElement>(`[data-card-id="${id}"] [data-card-primary]`) ?? null
 
+  // A card that changes lane is drawn anew and drops the focus, so it is given back after every change.
+  const focused = useRef<object>(undefined)
   useEffect(() => {
     if (!focusRequest) return
     const frame = requestAnimationFrame(() => {
       if (document.activeElement?.closest('[role=dialog]')) return
+      if (focused.current === focusRequest && document.activeElement !== document.body) return
+      focused.current = focusRequest
       const element = root.current?.querySelector<HTMLElement>(
         `[data-card-id="${focusRequest.id}"] [data-card-primary]`,
       )
@@ -65,7 +69,15 @@ export function useBoard(
       element?.closest('[data-card-id]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     })
     return () => cancelAnimationFrame(frame)
-  }, [focusRequest])
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
+  }, [focusRequest, tasks])
+
+  // A press elsewhere means the person has moved on.
+  useEffect(() => {
+    const forget = () => setFocusRequest(undefined)
+    document.addEventListener('pointerdown', forget)
+    return () => document.removeEventListener('pointerdown', forget)
+  }, [])
 
   function move(task: Task, next: Destination) {
     const placed = placeTask(tasks, task, next)

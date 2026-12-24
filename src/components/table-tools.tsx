@@ -58,7 +58,7 @@ export function SortHeader({
   )
 }
 
-// Shows what is typed at once, and follows `value` when it changes elsewhere, such as a reset.
+// Shows what is typed at once, and follows `value` when it changes elsewhere, such as a reset or Back.
 export function SearchField({
   label,
   value,
@@ -70,15 +70,19 @@ export function SearchField({
 }) {
   const [text, setText] = useState(value)
   const [seen, setSeen] = useState(value)
-  const [isEditing, setEditing] = useState(false)
+  // What was typed last and has not come back as `value` yet; older values on the way are skipped.
+  const [pending, setPending] = useState<string>()
   if (seen !== value) {
     setSeen(value)
-    if (!isEditing) setText(value)
+    if (pending === undefined) setText(value)
+    else if (pending === value) setPending(undefined)
   }
 
   function change(next: string) {
+    const query = next.trim()
     setText(next)
-    onChange(next)
+    setPending(query === value ? undefined : query)
+    onChange(query)
   }
 
   return (
@@ -94,8 +98,6 @@ export function SearchField({
         value={text}
         placeholder="Search..."
         aria-label={label}
-        onFocus={() => setEditing(true)}
-        onBlur={() => setEditing(false)}
         onChange={(event) => change(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === 'Escape') change('')

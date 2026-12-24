@@ -37,6 +37,8 @@ export function useTaskChange(projectId: string) {
 
   return useMutation({
     mutationKey,
+    // One at a time and in order: each change carries the whole checklist, so a late one would undo the next.
+    scope: { id: mutationKey.join('/') },
     mutationFn: ({ task, change }: Change) => changeTask(projectId, task.id, change),
     onMutate: async ({ tasks }) => {
       // A refetch that is still on its way would overwrite the optimistic board.
@@ -46,7 +48,9 @@ export function useTaskChange(projectId: string) {
       return { previous }
     },
     onError: (error, { task }, context) => {
-      queryClient.setQueryData(queryKey, context?.previous)
+      // Later changes are on the board already, so then only the refetch at the end can tell.
+      if (queryClient.isMutating({ mutationKey }) === 1)
+        queryClient.setQueryData(queryKey, context?.previous)
       toast.add({
         type: 'error',
         title: `${task.title} Went Back`,
