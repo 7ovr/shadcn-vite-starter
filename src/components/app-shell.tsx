@@ -227,7 +227,7 @@ function SearchButton({ onOpen }: { onOpen: () => void }) {
     >
       <SearchIcon aria-hidden="true" className="size-4 shrink-0 text-foreground" />
       <span className="max-md:hidden">Search...</span>
-      <span className="-mr-1 ml-auto flex max-md:hidden">
+      <span className="-mr-1 ml-auto flex max-md:hidden pointer-coarse:hidden">
         <Kbd>{IS_MAC ? '⌘K' : 'Ctrl K'}</Kbd>
       </span>
     </button>
@@ -269,7 +269,7 @@ function UserMenu() {
         <DropdownMenuItem closeOnClick={false} onClick={toggleTheme}>
           <ThemeIcon aria-hidden="true" />
           {resolvedTheme === 'dark' ? 'Light Mode' : 'Dark Mode'}
-          <span className="ml-auto">
+          <span className="ml-auto pointer-coarse:hidden">
             <Kbd>D</Kbd>
           </span>
         </DropdownMenuItem>

@@ -166,4 +166,39 @@
   .cn-font-heading {
     @apply font-heading;
   }
+
+  /* On touch, small controls keep their size and get a 44px tap; one whose ::after already has a job is left alone. */
+  @media (pointer: coarse) {
+    :where(button, [class*='group/button'], header a[href], nav a[href]):not([class*='after:']) {
+      position: relative;
+
+      &::after {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, 2.75rem);
+        height: max(100%, 2.75rem);
+        content: '';
+        translate: -50% -50%;
+      }
+    }
+
+    [data-slot='dropdown-menu-item'],
+    [data-slot='dropdown-menu-checkbox-item'],
+    [data-slot='select-item'],
+    [data-slot='command-item'] {
+      min-height: 2.75rem;
+    }
+  }
+}
+
+/* Outside the layers, so these win over the classes the shadcn CLI writes; links styled with buttonVariants() match too. */
+
+/* A filled button reaches its own edge, so it lines up with the text above and below it. */
+[class*='group/button'].border-transparent {
+  background-clip: border-box;
+}
+
+[class*='group/button'] {
+  transition-property: color, background-color, border-color, box-shadow, opacity, translate;
 }

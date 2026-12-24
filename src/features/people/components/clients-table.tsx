@@ -48,9 +48,9 @@ const columns = column.columns([
           to="/invoices"
           search={{ search: row.original.name }}
           aria-label={`Invoices For ${row.original.name}`}
-          className="line-clamp-2 rounded-sm font-medium whitespace-normal outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="min-w-0 rounded-sm font-medium whitespace-normal outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:-my-3 pointer-coarse:py-3"
         >
-          {row.original.name}
+          <span className="line-clamp-2">{row.original.name}</span>
         </Link>
       </div>
     ),
