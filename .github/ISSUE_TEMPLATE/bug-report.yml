@@ -11,7 +11,7 @@ body:
     attributes:
       label: What Happened
       description: What went wrong, and what did you expect instead?
-      placeholder: With the sidebar collapsed, the Search tooltip covers the page title.
+      placeholder: On a phone, the project menu opens behind the page title.
     validations:
       required: true
   - type: textarea
@@ -21,8 +21,8 @@ body:
       description: The shortest way to see the bug, starting from a fresh clone.
       placeholder: |
         1. Run pnpm dev
-        2. Collapse the sidebar
-        3. Hover the search icon
+        2. Narrow the window to 390 pixels
+        3. Open the project menu
   - type: input
     id: environment
     attributes:

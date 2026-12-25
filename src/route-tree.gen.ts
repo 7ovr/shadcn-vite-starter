@@ -10,63 +10,128 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AgenticCodingRouteImport } from './routes/agentic-coding'
-import { Route as GetStartedRouteImport } from './routes/get-started'
-import { Route as TechStackRouteImport } from './routes/tech-stack'
+import { Route as SplatRouteImport } from './routes/$'
+import { Route as ActivityRouteImport } from './routes/activity'
+import { Route as PeopleRouteImport } from './routes/people'
+import { Route as RevenueRouteImport } from './routes/revenue'
+import { Route as InvoicesIndexRouteImport } from './routes/invoices/index'
+import { Route as InvoicesNewRouteImport } from './routes/invoices/new'
+import { Route as ProjectsProjectIdRouteImport } from './routes/projects/$projectId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AgenticCodingRoute = AgenticCodingRouteImport.update({
-  id: '/agentic-coding',
-  path: '/agentic-coding',
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GetStartedRoute = GetStartedRouteImport.update({
-  id: '/get-started',
-  path: '/get-started',
+const ActivityRoute = ActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TechStackRoute = TechStackRouteImport.update({
-  id: '/tech-stack',
-  path: '/tech-stack',
+const PeopleRoute = PeopleRouteImport.update({
+  id: '/people',
+  path: '/people',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RevenueRoute = RevenueRouteImport.update({
+  id: '/revenue',
+  path: '/revenue',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvoicesIndexRoute = InvoicesIndexRouteImport.update({
+  id: '/invoices/',
+  path: '/invoices/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvoicesNewRoute = InvoicesNewRouteImport.update({
+  id: '/invoices/new',
+  path: '/invoices/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsProjectIdRoute = ProjectsProjectIdRouteImport.update({
+  id: '/projects/$projectId',
+  path: '/projects/$projectId',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/agentic-coding': typeof AgenticCodingRoute
-  '/get-started': typeof GetStartedRoute
-  '/tech-stack': typeof TechStackRoute
+  '/$': typeof SplatRoute
+  '/activity': typeof ActivityRoute
+  '/people': typeof PeopleRoute
+  '/revenue': typeof RevenueRoute
+  '/invoices/new': typeof InvoicesNewRoute
+  '/projects/$projectId': typeof ProjectsProjectIdRoute
+  '/invoices/': typeof InvoicesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/agentic-coding': typeof AgenticCodingRoute
-  '/get-started': typeof GetStartedRoute
-  '/tech-stack': typeof TechStackRoute
+  '/$': typeof SplatRoute
+  '/activity': typeof ActivityRoute
+  '/people': typeof PeopleRoute
+  '/revenue': typeof RevenueRoute
+  '/invoices/new': typeof InvoicesNewRoute
+  '/projects/$projectId': typeof ProjectsProjectIdRoute
+  '/invoices': typeof InvoicesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/agentic-coding': typeof AgenticCodingRoute
-  '/get-started': typeof GetStartedRoute
-  '/tech-stack': typeof TechStackRoute
+  '/$': typeof SplatRoute
+  '/activity': typeof ActivityRoute
+  '/people': typeof PeopleRoute
+  '/revenue': typeof RevenueRoute
+  '/invoices/new': typeof InvoicesNewRoute
+  '/projects/$projectId': typeof ProjectsProjectIdRoute
+  '/invoices/': typeof InvoicesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/agentic-coding' | '/get-started' | '/tech-stack'
+  fullPaths:
+    | '/'
+    | '/$'
+    | '/activity'
+    | '/people'
+    | '/revenue'
+    | '/invoices/new'
+    | '/projects/$projectId'
+    | '/invoices/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/agentic-coding' | '/get-started' | '/tech-stack'
-  id: '__root__' | '/' | '/agentic-coding' | '/get-started' | '/tech-stack'
+  to:
+    | '/'
+    | '/$'
+    | '/activity'
+    | '/people'
+    | '/revenue'
+    | '/invoices/new'
+    | '/projects/$projectId'
+    | '/invoices'
+  id:
+    | '__root__'
+    | '/'
+    | '/$'
+    | '/activity'
+    | '/people'
+    | '/revenue'
+    | '/invoices/new'
+    | '/projects/$projectId'
+    | '/invoices/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AgenticCodingRoute: typeof AgenticCodingRoute
-  GetStartedRoute: typeof GetStartedRoute
-  TechStackRoute: typeof TechStackRoute
+  SplatRoute: typeof SplatRoute
+  ActivityRoute: typeof ActivityRoute
+  PeopleRoute: typeof PeopleRoute
+  RevenueRoute: typeof RevenueRoute
+  InvoicesNewRoute: typeof InvoicesNewRoute
+  ProjectsProjectIdRoute: typeof ProjectsProjectIdRoute
+  InvoicesIndexRoute: typeof InvoicesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -78,25 +143,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/agentic-coding': {
-      id: '/agentic-coding'
-      path: '/agentic-coding'
-      fullPath: '/agentic-coding'
-      preLoaderRoute: typeof AgenticCodingRouteImport
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/get-started': {
-      id: '/get-started'
-      path: '/get-started'
-      fullPath: '/get-started'
-      preLoaderRoute: typeof GetStartedRouteImport
+    '/activity': {
+      id: '/activity'
+      path: '/activity'
+      fullPath: '/activity'
+      preLoaderRoute: typeof ActivityRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/tech-stack': {
-      id: '/tech-stack'
-      path: '/tech-stack'
-      fullPath: '/tech-stack'
-      preLoaderRoute: typeof TechStackRouteImport
+    '/people': {
+      id: '/people'
+      path: '/people'
+      fullPath: '/people'
+      preLoaderRoute: typeof PeopleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/revenue': {
+      id: '/revenue'
+      path: '/revenue'
+      fullPath: '/revenue'
+      preLoaderRoute: typeof RevenueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invoices/': {
+      id: '/invoices/'
+      path: '/invoices'
+      fullPath: '/invoices/'
+      preLoaderRoute: typeof InvoicesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invoices/new': {
+      id: '/invoices/new'
+      path: '/invoices/new'
+      fullPath: '/invoices/new'
+      preLoaderRoute: typeof InvoicesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/$projectId': {
+      id: '/projects/$projectId'
+      path: '/projects/$projectId'
+      fullPath: '/projects/$projectId'
+      preLoaderRoute: typeof ProjectsProjectIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -104,9 +197,13 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AgenticCodingRoute: AgenticCodingRoute,
-  GetStartedRoute: GetStartedRoute,
-  TechStackRoute: TechStackRoute,
+  SplatRoute: SplatRoute,
+  ActivityRoute: ActivityRoute,
+  PeopleRoute: PeopleRoute,
+  RevenueRoute: RevenueRoute,
+  InvoicesNewRoute: InvoicesNewRoute,
+  ProjectsProjectIdRoute: ProjectsProjectIdRoute,
+  InvoicesIndexRoute: InvoicesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

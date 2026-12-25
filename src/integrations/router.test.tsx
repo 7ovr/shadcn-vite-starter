@@ -1,90 +1,62 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
+import { http } from '@/integrations/axios'
 import { renderRoute } from '@/lib/test-utils'
 
-const HOME = { level: 1, name: 'Home' }
-
 describe('router', () => {
-  it('renders the home page at the root', async () => {
-    await renderRoute('/')
-
-    expect(await screen.findByRole('heading', HOME)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Pokémon' })).toBeInTheDocument()
-  })
-
-  it('renders the setup steps and scripts', async () => {
-    await renderRoute('/get-started')
-
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Get Started' }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Setup' })).toBeInTheDocument()
-    expect(screen.getByText('pnpm install')).toBeInTheDocument()
-  })
-
-  it('renders the tech stack table', async () => {
-    await renderRoute('/tech-stack')
-
-    expect(await screen.findByRole('heading', { level: 1, name: 'Tech Stack' })).toBeInTheDocument()
-    expect(screen.getByRole('table', { name: 'Tech Stack' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: "What's Wired" })).toBeInTheDocument()
-  })
-
-  it('describes the agent instructions and skills', async () => {
-    await renderRoute('/agentic-coding')
-
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Agentic Coding' }),
-    ).toBeInTheDocument()
-    expect(screen.getByText('CLAUDE.md')).toBeInTheDocument()
-    expect(screen.getByText('AGENTS.md')).toBeInTheDocument()
-    expect(screen.getByText('vercel-react-best-practices')).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: 'vercel-react-best-practices On skills.sh' }),
-    ).toHaveAttribute(
-      'href',
-      'https://skills.sh/vercel-labs/agent-skills/vercel-react-best-practices',
-    )
-  })
-
-  it('lists every status token with its CSS variables', async () => {
-    await renderRoute('/get-started')
-
-    const table = await screen.findByRole('table', { name: 'Status Tokens' })
-    for (const name of ['success', 'warning', 'info', 'destructive']) {
-      expect(within(table).getByText(`--${name}, --${name}-foreground`)).toBeInTheDocument()
-    }
-  })
-
   it.each([
-    ['/', '7Ovr Starter'],
-    ['/get-started', 'Get Started - 7Ovr Starter'],
-    ['/tech-stack', 'Tech Stack - 7Ovr Starter'],
-    ['/agentic-coding', 'Agentic Coding - 7Ovr Starter'],
-  ])('titles %s as "%s" with a description', async (path, title) => {
+    ['/', 'Projects', 'Projects - Malham'],
+    ['/projects/byrness-booking-site', 'Byrness House Booking Site', null],
+    ['/invoices', 'Invoices', 'Invoices - Malham'],
+    ['/invoices/new', 'New Invoice', 'New Invoice - Malham'],
+    ['/activity', 'Activity', 'Activity - Malham'],
+    ['/people', 'People', 'People - Malham'],
+    ['/revenue', 'Revenue', 'Revenue - Malham'],
+  ])('renders %s with one heading, a title and a description', async (path, heading, title) => {
     await renderRoute(path)
 
-    await waitFor(() => expect(document.title).toBe(title))
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    await waitFor(() => expect(document.title).toBe(title ?? `${heading} - Malham`))
     const description = document.querySelector('meta[name="description"]')?.getAttribute('content')
     expect(description?.length).toBeGreaterThan(40)
   })
 
-  it('shows the not found page inside the shell', async () => {
-    await renderRoute('/does-not-exist')
-
-    expect(await screen.findByRole('heading', { name: 'Page Not Found' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Toggle Sidebar' })).toBeInTheDocument()
-  })
-
-  it('links from the not found page back home', async () => {
+  it('shows the not found page inside the shell, with a way back', async () => {
     const user = userEvent.setup()
     const { router } = await renderRoute('/does-not-exist')
 
-    await user.click(await screen.findByRole('link', { name: 'Back Home' }))
+    expect(await screen.findByRole('heading', { name: 'Page Not Found' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'Back To Projects' }))
 
-    expect(await screen.findByRole('heading', HOME)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Projects' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/')
+  })
+
+  it('says when a project does not exist', async () => {
+    await renderRoute('/projects/nothing-here')
+
+    expect(await screen.findByRole('heading', { name: 'Project Not Found' })).toBeInTheDocument()
+  })
+
+  it.each([
+    ['/does-not-exist', 'Page Not Found - Malham'],
+    ['/projects/nothing-here', 'Project Not Found - Malham'],
+  ])('titles %s "%s"', async (path, title) => {
+    await renderRoute(path)
+
+    await waitFor(() => expect(document.title).toBe(title))
+  })
+
+  it('does not call a project that failed to load missing', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(http, 'get').mockRejectedValue(new Error('Offline'))
+    await renderRoute('/projects/byrness-booking-site')
+
+    expect(await screen.findByRole('heading', { name: 'Something Went Wrong' })).toBeVisible()
+    expect(document.title).toBe('Project - Malham')
   })
 })

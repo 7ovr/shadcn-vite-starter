@@ -1,6 +1,8 @@
+import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { BugIcon, ExternalLinkIcon, MoonIcon, SunIcon } from 'lucide-react'
+import { MoonIcon, PlusIcon, SunIcon } from 'lucide-react'
 
+import { ClientLogo } from '@/components/client-logo'
 import {
   Command,
   CommandDialog,
@@ -9,22 +11,21 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-  CommandShortcut,
 } from '@/components/ui/command'
+import { projectListOptions } from '@/features/projects/api/queries'
 import { useTheme } from '@/hooks/use-theme'
-import { NAV_ITEMS, RESOURCES } from '@/lib/navigation'
+import { NAV_ITEMS } from '@/lib/navigation'
 
 export function CommandMenu({
   open,
   onOpenChange,
-  onReportIssue,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onReportIssue: () => void
 }) {
   const navigate = useNavigate()
   const { resolvedTheme, toggleTheme } = useTheme()
+  const { data: projects } = useQuery(projectListOptions())
   const ThemeIcon = resolvedTheme === 'dark' ? SunIcon : MoonIcon
 
   const run = (action: () => void) => {
@@ -33,41 +34,57 @@ export function CommandMenu({
   }
 
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange}>
+    <CommandDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Search Malham"
+      description="Find a page, a project or an action"
+    >
       <Command>
-        <CommandInput aria-label="Search Commands" placeholder="Search Pages And Actions…" />
+        <CommandInput aria-label="Search Malham" placeholder="Search..." />
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
           <CommandGroup heading="Pages">
             {NAV_ITEMS.map((item) => (
               <CommandItem key={item.to} onSelect={() => run(() => void navigate({ to: item.to }))}>
-                <item.icon />
-                <span>{item.label}</span>
+                <span className="grid size-5 place-items-center">
+                  <item.icon aria-hidden="true" />
+                </span>
+                {item.label}
               </CommandItem>
             ))}
           </CommandGroup>
-          <CommandGroup heading="Resources">
-            {RESOURCES.map((item) => (
-              <CommandItem
-                key={item.href}
-                onSelect={() => run(() => window.open(item.href, '_blank', 'noreferrer'))}
-              >
-                <item.icon />
-                <span>{item.label}</span>
-                <CommandShortcut>
-                  <ExternalLinkIcon aria-hidden="true" />
-                </CommandShortcut>
-              </CommandItem>
-            ))}
-          </CommandGroup>
+          {projects?.length ? (
+            <CommandGroup heading="Projects">
+              {projects.map((project) => (
+                <CommandItem
+                  key={project.id}
+                  value={`${project.client.name} ${project.name}`}
+                  onSelect={() =>
+                    run(
+                      () =>
+                        void navigate({
+                          to: '/projects/$projectId',
+                          params: { projectId: project.id },
+                        }),
+                    )
+                  }
+                >
+                  <ClientLogo client={project.client} />
+                  {project.client.name}
+                  <span className="text-muted-foreground">{project.name}</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          ) : null}
           <CommandGroup heading="Actions">
-            <CommandItem onSelect={() => run(onReportIssue)}>
-              <BugIcon />
-              <span>Report An Issue</span>
+            <CommandItem onSelect={() => run(() => void navigate({ to: '/invoices/new' }))}>
+              <PlusIcon aria-hidden="true" />
+              New Invoice
             </CommandItem>
             <CommandItem onSelect={() => run(toggleTheme)}>
-              <ThemeIcon />
-              <span>Toggle Theme</span>
+              <ThemeIcon aria-hidden="true" />
+              Toggle Theme
             </CommandItem>
           </CommandGroup>
         </CommandList>

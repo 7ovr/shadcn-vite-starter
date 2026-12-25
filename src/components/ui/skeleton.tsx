@@ -1,17 +1,20 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from 'cn'
 
-const skeletonVariants = cva('animate-pulse rounded-md bg-muted', {
-  variants: {
-    fill: {
-      true: 'size-full',
-      false: '',
+const skeletonVariants = cva(
+  'animate-pulse rounded-md bg-foreground/10 motion-reduce:animate-none',
+  {
+    variants: {
+      fill: {
+        true: 'size-full rounded-[inherit]',
+        false: '',
+      },
+    },
+    defaultVariants: {
+      fill: false,
     },
   },
-  defaultVariants: {
-    fill: false,
-  },
-})
+)
 
 function Skeleton({
   className,
