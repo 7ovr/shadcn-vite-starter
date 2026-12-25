@@ -142,6 +142,9 @@ The project board uses dnd-kit. Every move is also possible without dragging, by
 
 Skills for agents working here live in two identical folders: `.claude/skills/` for Claude Code and `.agents/skills/` for every other agent. They are `vercel-react-best-practices`, `vercel-composition-patterns`, `shadcn` and `improve`, pinned in `skills-lock.json`.
 
+Seven more come with the TanStack packages: `react-router`, `router-query`, `router-plugin`, `migrate-from-react-router`, `getting-started`, `table-state` and `migrate-v8-to-v9`. `pnpm install` links them into both folders from `node_modules`, so they always match the installed version. They are approved under `permissions` in `pnpm-workspace.yaml` and never committed.
+
+- **This file wins over any skill.** The TanStack skills also cover server rendering, `npm` commands and an `intent` command line tool. This app is client-side only, uses pnpm and does not install `intent`.
 - Add or update a vendored skill for both folders at once, as real files: `pnpm dlx skills add <repo> --skill <name> --agent claude-code universal --copy`. Never hand-edit vendored skills.
 
 ## Before you finish

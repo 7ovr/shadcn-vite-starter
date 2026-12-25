@@ -24,3 +24,11 @@ minimumReleaseAgeExclude:
   - '@babel/plugin-syntax-typescript@7.29.17'
   - '@babel/template@7.29.17'
   - '@babel/types@7.29.17'
+
+permissions:
+  '@tanstack/react-router':
+    skills: true
+  '@tanstack/react-table':
+    skills: true
+  '@tanstack/router-plugin':
+    skills: true
