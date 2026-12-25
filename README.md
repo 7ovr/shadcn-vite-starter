@@ -228,7 +228,7 @@ The people, places and brands are made up, and every photo is generated.
 
 `pnpm build` writes a static site to `dist/`. Because pages are handled in the browser, the host must answer every path with `index.html`, or refreshing any page but the home page returns a 404:
 
-- **Vercel**: add a `vercel.json` with `{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }`.
+- **Vercel**: nothing to do, `vercel.json` already does this.
 - **Netlify**: add a `public/_redirects` file containing `/* /index.html 200`.
 - **Anything else**: set up a fallback to `index.html`.
 
