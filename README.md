@@ -21,6 +21,7 @@ A finished app for Malham, a made-up product that runs client projects for softw
 </p>
 
 <p>
+  <a href="https://vite.7ovr.com"><strong>Live Demo</strong></a> ·
   <a href="#quick-start"><strong>Quick Start</strong></a> ·
   <a href="#whats-inside"><strong>What's Inside</strong></a> ·
   <a href="#working-with-coding-agents"><strong>Coding Agents</strong></a> ·
@@ -198,6 +199,8 @@ For Pro blocks, set `REGISTRY_TOKEN` in `.env` to the token from your 7Ovr accou
 ```bash
 pnpm exec shadcn add @7ovr-pro/<name>
 ```
+
+Building a landing page rather than an app? The [7Ovr Next.js Starter](https://7ovr.com/starters/nextjs) is the landing page of the same product.
 
 ## Working with coding agents
 
