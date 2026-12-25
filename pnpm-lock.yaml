@@ -4,9 +4,6 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-overrides:
-  '@ts-morph/common@0.27.0>minimatch': 11.0.10
-
 importers:
 
   .:
